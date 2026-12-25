@@ -1,0 +1,30 @@
+# Layer B deterministic context-aware prioritization policy (PRD Section 7.2)
+# Matches frontend/src/lib/policy-engine.ts defaults exactly.
+version: "1.0"
+
+weights:
+  w_threat: 0.35
+  w_cvss: 0.15
+  w_exposure: 0.20
+  w_data: 0.15
+  w_interaction: 0.08
+  w_mgmt: 0.07
+
+thresholds:
+  tau_high: 0.35
+  tau_med: 0.12
+
+conflicts:
+  high_cvss_threshold: 9.0
+  low_epss_threshold: 0.05
+  lower_cvss_threshold: 7.0
+  epss_spike_30d_threshold: 0.15
+
+residual_risk:
+  long_campaign_days: 30
+  rce_cwe_ids:
+    - "CWE-77"
+    - "CWE-78"
+    - "CWE-94"
+    - "CWE-502"
+    - "CWE-1336"

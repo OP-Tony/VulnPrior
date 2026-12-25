@@ -28,6 +28,8 @@ data/raw/*
 !data/raw/.gitkeep
 data/processed/*
 !data/processed/.gitkeep
+data/*.db
+data/*.db-*
 
 # OS / Editor
 .DS_Store

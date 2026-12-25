@@ -1,0 +1,66 @@
+# Model training, calibration, and evaluation configuration (PRD Section 8)
+version: "1.0"
+random_seed: 42
+primary_horizon_days: 180
+calibration_method: "isotonic" # or "platt"
+bootstrap_resamples: 1000
+confidence_level: 0.95
+
+baselines:
+  - id: "B0"
+    name: "Random / Disclosure Order"
+  - id: "B1"
+    name: "CVSS-Only"
+  - id: "B2"
+    name: "EPSS-Only"
+  - id: "B3"
+    name: "KEV-First + CVSS"
+  - id: "B4"
+    name: "Shimizu & Hashimoto [1] Chaining"
+    epss_threshold_published: 0.088
+    cvss_threshold_published: 7.0
+  - id: "B5"
+    name: "Gupta & Mittal [2] Tiered Heuristic"
+  - id: "B6"
+    name: "Linear Weighted Composite"
+
+feature_groups:
+  static_nvd:
+    - "cvss_base_score"
+    - "attack_vector"
+    - "attack_complexity"
+    - "privileges_required"
+    - "user_interaction"
+    - "scope"
+    - "conf_impact"
+    - "integ_impact"
+    - "avail_impact"
+    - "is_unauth_network_rce"
+    - "cwe_category"
+    - "cpe_vendor_count"
+    - "days_since_published"
+    - "interaction_subtype"
+  temporal_threat:
+    - "epss_at_t"
+    - "epss_percentile_at_t"
+    - "epss_delta_7d"
+    - "epss_delta_30d"
+    - "epss_max_to_t"
+    - "public_poc_exists_at_t"
+    - "days_since_poc"
+  relational_historical:
+    - "vendor_hist_kev_rate_to_t"
+    - "product_hist_kev_rate_to_t"
+
+models:
+  - id: "M1"
+    features: ["static_nvd"]
+  - id: "M2"
+    features: ["static_nvd", "temporal_threat"]
+  - id: "M3"
+    features: ["static_nvd", "temporal_threat", "relational_historical"]
+  - id: "M4"
+    features: ["static_nvd", "temporal_threat", "relational_historical", "text_ablation"]
+  - id: "M5"
+    features: ["static_nvd", "temporal_threat", "relational_historical"]
+    calibrated: true

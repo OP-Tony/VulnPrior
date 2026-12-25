@@ -1,0 +1,63 @@
+# Point-in-time cohort and labeling configuration (PRD Section 6 & 8.1)
+version: "1.0"
+horizon_days: 180
+sensitivity_horizons: [30, 90, 180]
+
+# Adjust cutoffs once full historical EPSS/NVD archives are synced in Phase 1
+splits:
+  train_start: "2022-01-01"
+  train_end: "2024-06-30"
+  val_start: "2024-07-01"
+  val_end: "2024-12-31"
+  test_start: "2025-01-01"
+  test_end: "2025-10-31"
+  data_cutoff_date: "2026-10-31"
+
+# Reproducible Web-App CVE Cohort filter rules (PRD Section 6.3)
+web_app_cohort:
+  cwe_ids:
+    - "CWE-22"    # Path Traversal
+    - "CWE-77"    # Command Injection
+    - "CWE-78"    # OS Command Injection
+    - "CWE-79"    # Cross-Site Scripting (XSS)
+    - "CWE-89"    # SQL Injection
+    - "CWE-94"    # Code Injection
+    - "CWE-287"   # Improper Authentication
+    - "CWE-306"   # Missing Authentication for Critical Function
+    - "CWE-352"   # CSRF
+    - "CWE-384"   # Session Fixation
+    - "CWE-434"   # Unrestricted Upload of File
+    - "CWE-502"   # Deserialization of Untrusted Data
+    - "CWE-611"   # XXE
+    - "CWE-639"   # IDOR / Authorization Bypass
+    - "CWE-862"   # Missing Authorization
+    - "CWE-863"   # Incorrect Authorization
+    - "CWE-918"   # SSRF
+    - "CWE-1336"  # Server-Side Template Injection (SSTI)
+  product_keywords:
+    - "apache"
+    - "nginx"
+    - "tomcat"
+    - "iis"
+    - "wordpress"
+    - "magento"
+    - "adobe commerce"
+    - "sharepoint"
+    - "zimbra"
+    - "jenkins"
+    - "confluence"
+    - "jira"
+    - "gitlab"
+    - "spring"
+    - "django"
+    - "express"
+    - "php"
+    - "struts"
+    - "solarwinds web help desk"
+    - "graphql"
+
+label_policy:
+  positive_event: "kev_date_added_in_horizon"
+  negative_label_name: "no_kev_observed_in_horizon"
+  exclude_already_kev_at_t: true
+  purge_overlapping_horizon_rows: true
