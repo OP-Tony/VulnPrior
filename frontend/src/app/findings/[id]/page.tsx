@@ -79,7 +79,7 @@ export default function FindingDetailPage() {
         </p>
         <Link
           href="/"
-          className="inline-flex items-center gap-2 rounded-xl bg-indigo-500 px-4 py-2 text-xs font-semibold text-white"
+          className="btn-accent inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to Triage Queue
@@ -114,17 +114,46 @@ export default function FindingDetailPage() {
     contribution: Number((s.contribution * 100).toFixed(1)),
   }));
 
-  const axisColor = theme === "dark" ? "#94a3b8" : "#475569";
-  const gridColor = theme === "dark" ? "rgba(148,163,184,0.12)" : "rgba(15,23,42,0.08)";
+  const axisColor = theme === "dark" ? "#98a6b8" : "#465468";
+  const gridColor = theme === "dark" ? "rgba(226,232,240,0.09)" : "rgba(15,23,42,0.08)";
+  const tooltipStyle: React.CSSProperties = {
+    backgroundColor: theme === "dark" ? "#111822" : "#ffffff",
+    border: `1px solid ${theme === "dark" ? "rgba(226,232,240,0.18)" : "rgba(15,23,42,0.14)"}`,
+    borderRadius: "10px",
+    fontSize: "12px",
+    color: theme === "dark" ? "#eef2f6" : "#0c1220",
+    boxShadow: "0 12px 30px -12px rgba(0,0,0,0.45)",
+  };
+  const tooltipLabelStyle: React.CSSProperties = {
+    color: theme === "dark" ? "#eef2f6" : "#0c1220",
+    fontWeight: 600,
+    marginBottom: 4,
+  };
+  const tooltipItemStyle: React.CSSProperties = {
+    color: theme === "dark" ? "#cbd5e1" : "#334155",
+  };
+
+  const toneDot: Record<string, string> = {
+    rose: "bg-rose-500",
+    sky: "bg-sky-500",
+    amber: "bg-amber-500",
+    accent: "bg-accent",
+    slate: "bg-slate-400",
+  };
 
   const timelineRows = [
     { label: "First Known Exploitation", date: finding.raw_signals.timestamps.first_known_exploitation_date, tone: "rose" },
-    { label: "Vendor Advisory Date", date: finding.raw_signals.timestamps.advisory_date, tone: "indigo" },
+    { label: "Vendor Advisory Date", date: finding.raw_signals.timestamps.advisory_date, tone: "sky" },
     { label: "NVD Published", date: finding.raw_signals.timestamps.published_date, tone: "slate" },
     { label: "Public PoC Observed", date: finding.raw_signals.timestamps.public_poc_date, tone: "amber" },
     { label: "CISA KEV Added", date: finding.raw_signals.timestamps.kev_date_added, tone: "rose" },
-    { label: "EPSS Snapshot Date", date: finding.raw_signals.timestamps.epss_snapshot_date, tone: "cyan" },
-  ];
+    { label: "EPSS Snapshot Date", date: finding.raw_signals.timestamps.epss_snapshot_date, tone: "accent" },
+  ].sort((a, b) => {
+    if (!a.date && !b.date) return 0;
+    if (!a.date) return 1;
+    if (!b.date) return -1;
+    return a.date.localeCompare(b.date);
+  });
 
   return (
     <div className="space-y-6 animate-fade-up">
@@ -138,17 +167,17 @@ export default function FindingDetailPage() {
           Back to Triage Queue
         </Link>
 
-        <section className="glass-card rounded-2xl p-6 space-y-4">
+        <section className="glass-card instrument-frame rounded-2xl p-6 space-y-4">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
             <div className="space-y-2.5 max-w-3xl">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-mono text-sm font-bold text-indigo-600 dark:text-cyan-300">
+                <span className="font-mono text-sm font-bold text-accent">
                   {finding.cve_id}
                 </span>
                 <TierBadge tier={evaluated.tier} />
                 <RemediationBadge status={finding.remediation_status} />
                 {finding.case_study_tag && (
-                  <span className="rounded-full border border-cyan-500/35 bg-cyan-500/12 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-cyan-700 dark:text-cyan-300">
+                  <span className="rounded-md border border-accent-border bg-accent-soft px-2 py-0.5 font-mono text-[10px] font-semibold text-accent">
                     Case Study {finding.case_study_tag}
                   </span>
                 )}
@@ -177,10 +206,10 @@ export default function FindingDetailPage() {
           </div>
 
           {/* Grounded narrative */}
-          <div className="rounded-xl border border-indigo-500/25 bg-indigo-500/[0.06] p-3.5 flex items-start gap-3">
-            <Sparkles className="h-4 w-4 shrink-0 text-indigo-500 dark:text-cyan-300 mt-0.5" />
+          <div className="rounded-xl border border-accent-border bg-accent-soft p-3.5 flex items-start gap-3">
+            <Sparkles className="h-4 w-4 shrink-0 text-accent mt-0.5" />
             <div className="space-y-1 text-xs leading-relaxed">
-              <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-indigo-600 dark:text-cyan-300">
+              <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-accent">
                 Grounded Evidence Summary (Deterministic Template)
               </div>
               <p className="text-fg-muted">{finding.grounded_narrative}</p>
@@ -289,7 +318,7 @@ export default function FindingDetailPage() {
           <div className="font-mono text-[10px] uppercase tracking-wider text-fg-subtle">
             ML P(KEV · {finding.ml_prediction.horizon_days}d)
           </div>
-          <div className="font-display text-2xl font-bold tabular-nums text-indigo-600 dark:text-cyan-300">
+          <div className="font-display text-2xl font-bold tabular-nums text-sky-700 dark:text-sky-300">
             {finding.ml_prediction.status === "bypassed_confirmed_kev"
               ? "Bypassed"
               : formatPct(finding.ml_prediction.prob_kev_horizon, 1)}
@@ -326,30 +355,42 @@ export default function FindingDetailPage() {
       <div className="grid gap-6 xl:grid-cols-12">
         {/* Left column: Timestamps, SHAP, Policy Rule Trace */}
         <div className="space-y-6 xl:col-span-7">
-          {/* Separate Timestamps */}
+          {/* Separate Timestamps — Chronological Swimlane */}
           <section className="glass-card rounded-2xl p-5 space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 font-display text-base font-bold">
-                <CalendarClock className="h-4 w-4 text-cyan-500" />
-                Separated Event Timestamps
+                <CalendarClock className="h-4 w-4 text-accent" />
+                Chronological Event Timeline
               </div>
-              <span className="font-mono text-[10px] text-fg-subtle">
-                Exposure window: {finding.exposure_window_days}d
+              <span className="rounded-md border border-border bg-surface-2 px-2 py-0.5 font-mono text-[10px] text-fg-muted">
+                Exposure: {finding.exposure_window_days}d
               </span>
             </div>
-            <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+            <ol className="relative ml-2 border-l border-border-strong space-y-2.5 pl-4">
               {timelineRows.map((row) => (
-                <div
+                <li
                   key={row.label}
-                  className="rounded-xl border border-border bg-surface-2/50 p-3 space-y-1"
+                  className={cn(
+                    "relative flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3 py-2.5",
+                    row.date
+                      ? "border-border bg-surface-2/60"
+                      : "border-dashed border-border bg-transparent opacity-70"
+                  )}
                 >
-                  <div className="text-[11px] text-fg-subtle">{row.label}</div>
-                  <div className="font-mono text-xs font-semibold text-fg">
-                    {formatShortDate(row.date)}
-                  </div>
-                </div>
+                  <span
+                    className={cn(
+                      "absolute -left-[21px] top-1/2 -translate-y-1/2 h-2.5 w-2.5 rounded-full ring-4 ring-surface",
+                      row.date ? toneDot[row.tone] : "bg-surface-3 border border-border-strong"
+                    )}
+                    aria-hidden="true"
+                  />
+                  <span className="text-xs font-medium text-fg-muted">{row.label}</span>
+                  <span className="font-mono text-xs font-semibold text-fg">
+                    {row.date ? formatShortDate(row.date) : "Unrecorded"}
+                  </span>
+                </li>
               ))}
-            </div>
+            </ol>
             {finding.raw_signals.advisory_refs.length > 0 && (
               <div className="flex flex-wrap gap-2 pt-1">
                 {finding.raw_signals.advisory_refs.map((ref) => (
@@ -358,7 +399,7 @@ export default function FindingDetailPage() {
                     href={ref.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-2 px-2.5 py-1 text-[11px] font-medium text-indigo-600 dark:text-cyan-300 hover:border-indigo-500/40"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-2 px-2.5 py-1 text-[11px] font-medium text-accent hover:border-accent-border"
                   >
                     {ref.label}
                     <ExternalLink className="h-3 w-3" />
@@ -403,12 +444,9 @@ export default function FindingDetailPage() {
                       tick={{ fill: axisColor, fontSize: 11 }}
                     />
                     <Tooltip
-                      contentStyle={{
-                        backgroundColor: theme === "dark" ? "#0f172a" : "#ffffff",
-                        border: "1px solid rgba(148,163,184,0.25)",
-                        borderRadius: "10px",
-                        fontSize: "12px",
-                      }}
+                      contentStyle={tooltipStyle}
+                      labelStyle={tooltipLabelStyle}
+                      itemStyle={tooltipItemStyle}
                       formatter={(val: number) => [`${val > 0 ? "+" : ""}${val} pp`, "Contribution"]}
                     />
                     <ReferenceLine x={0} stroke={axisColor} strokeOpacity={0.5} />
@@ -416,7 +454,7 @@ export default function FindingDetailPage() {
                       {shapChartData.map((entry) => (
                         <Cell
                           key={entry.label}
-                          fill={entry.contribution >= 0 ? "#6366f1" : "#06b6d4"}
+                          fill={entry.contribution >= 0 ? "#f43f5e" : "#14b8a6"}
                         />
                       ))}
                     </Bar>
@@ -445,7 +483,7 @@ export default function FindingDetailPage() {
                   key={`${i}-${line}`}
                   className="flex items-start gap-2.5 rounded-xl border border-border bg-surface-2/50 px-3 py-2 font-mono text-[11px] text-fg-muted"
                 >
-                  <span className="text-indigo-500 dark:text-cyan-300 font-bold">
+                  <span className="text-accent font-bold">
                     0{i + 1}
                   </span>
                   <span>{line}</span>
@@ -483,10 +521,10 @@ export default function FindingDetailPage() {
                     className={cn(
                       "rounded-lg border px-2.5 py-1.5 text-[10px] font-semibold transition",
                       active
-                        ? "border-indigo-500/50 bg-indigo-500/15 text-indigo-700 dark:text-cyan-200"
+                        ? "border-accent-border bg-accent-soft text-accent"
                         : locked
-                          ? "border-rose-500/30 bg-rose-500/5 text-rose-500/80 hover:bg-rose-500/10"
-                          : "border-border bg-surface-2/60 text-fg-muted hover:text-fg"
+                          ? "border-rose-500/30 bg-rose-500/5 text-rose-700/80 dark:text-rose-300/80 hover:bg-rose-500/10"
+                          : "border-border bg-surface-2 text-fg-muted hover:text-fg"
                     )}
                   >
                     {locked && <Lock className="inline h-2.5 w-2.5 mr-1 -mt-0.5" />}
@@ -566,7 +604,7 @@ export default function FindingDetailPage() {
           {/* Audit Log */}
           <section className="glass-card rounded-2xl p-5 space-y-3">
             <div className="flex items-center gap-2 font-display text-base font-bold">
-              <History className="h-4 w-4 text-indigo-500 dark:text-cyan-300" />
+              <History className="h-4 w-4 text-accent" />
               Immutable Audit Log
             </div>
             {finding.audit_logs.length === 0 ? (
@@ -581,7 +619,7 @@ export default function FindingDetailPage() {
                     className="rounded-xl border border-border bg-surface-2/50 p-3 space-y-1 text-xs"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-[10px] font-semibold uppercase tracking-wide text-indigo-600 dark:text-cyan-300">
+                      <span className="font-mono text-[10px] font-semibold uppercase tracking-wide text-accent">
                         {entry.action}
                       </span>
                       <span className="font-mono text-[10px] text-fg-subtle">

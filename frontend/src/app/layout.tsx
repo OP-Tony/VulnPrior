@@ -25,13 +25,12 @@ const themeInitScript = `
 (function() {
   try {
     var saved = localStorage.getItem('vulnprior_theme_v1');
-    if (saved === 'light') {
-      document.documentElement.classList.remove('dark');
-    } else {
-      document.documentElement.classList.add('dark');
-    }
+    var isLight = saved === 'light';
+    document.documentElement.classList.toggle('dark', !isLight);
+    document.documentElement.style.colorScheme = isLight ? 'light' : 'dark';
   } catch (e) {
     document.documentElement.classList.add('dark');
+    document.documentElement.style.colorScheme = 'dark';
   }
 })();
 `;

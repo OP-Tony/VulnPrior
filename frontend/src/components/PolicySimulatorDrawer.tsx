@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { RotateCcw, SlidersHorizontal, X, ArrowUpRight, ArrowDownRight } from "lucide-react";
 import {
   DEFAULT_POLICY_WEIGHTS,
@@ -88,6 +88,15 @@ export function PolicySimulatorDrawer({
       .slice(0, 6);
   }, [findings, assetsById, policyWeights]);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
+
   if (!open) return null;
 
   const setKey = <K extends keyof PolicyWeights>(key: K, val: number) => {
@@ -135,7 +144,7 @@ export function PolicySimulatorDrawer({
         <div className="flex items-start justify-between gap-3 border-b border-border px-5 py-4">
           <div>
             <div className="flex items-center gap-2 font-display text-lg font-bold">
-              <SlidersHorizontal className="h-4 w-4 text-indigo-500 dark:text-cyan-300" />
+              <SlidersHorizontal className="h-4 w-4 text-accent" />
               What-If Policy Simulator
             </div>
             <p className="mt-1 text-xs text-fg-muted">
@@ -163,21 +172,21 @@ export function PolicySimulatorDrawer({
               <button
                 type="button"
                 onClick={() => applyPreset("default")}
-                className="rounded-lg border border-border bg-surface-2/70 px-2 py-2 text-[11px] font-medium hover:border-indigo-500/40"
+                className="rounded-lg border border-border bg-surface-2 px-2 py-2 text-[11px] font-medium text-fg transition hover:border-accent-border"
               >
                 Balanced
               </button>
               <button
                 type="button"
                 onClick={() => applyPreset("threat_first")}
-                className="rounded-lg border border-border bg-surface-2/70 px-2 py-2 text-[11px] font-medium hover:border-cyan-500/40"
+                className="rounded-lg border border-border bg-surface-2 px-2 py-2 text-[11px] font-medium text-fg transition hover:border-accent-border"
               >
                 Threat-First
               </button>
               <button
                 type="button"
                 onClick={() => applyPreset("cvss_heavy")}
-                className="rounded-lg border border-border bg-surface-2/70 px-2 py-2 text-[11px] font-medium hover:border-rose-500/40"
+                className="rounded-lg border border-border bg-surface-2 px-2 py-2 text-[11px] font-medium text-fg transition hover:border-rose-500/45"
               >
                 CVSS-Heavy
               </button>
@@ -341,7 +350,7 @@ export function PolicySimulatorDrawer({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg bg-gradient-to-r from-indigo-500 to-cyan-500 px-4 py-1.5 text-xs font-semibold text-white shadow-sm hover:opacity-95"
+            className="btn-accent rounded-lg px-4 py-1.5 text-xs font-semibold"
           >
             Done
           </button>

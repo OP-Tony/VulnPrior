@@ -38,23 +38,37 @@ export default function BenchmarkLabPage() {
     0
   );
 
-  const axisColor = theme === "dark" ? "#94a3b8" : "#475569";
+  const axisColor = theme === "dark" ? "#98a6b8" : "#465468";
   const gridColor =
-    theme === "dark" ? "rgba(148,163,184,0.12)" : "rgba(15,23,42,0.08)";
+    theme === "dark" ? "rgba(226,232,240,0.09)" : "rgba(15,23,42,0.08)";
   const tooltipStyle = {
-    backgroundColor: theme === "dark" ? "#0f172a" : "#ffffff",
-    border: "1px solid rgba(148,163,184,0.28)",
+    backgroundColor: theme === "dark" ? "#111822" : "#ffffff",
+    border: `1px solid ${theme === "dark" ? "rgba(226,232,240,0.18)" : "rgba(15,23,42,0.14)"}`,
     borderRadius: "10px",
     fontSize: "12px",
+    color: theme === "dark" ? "#eef2f6" : "#0c1220",
+    boxShadow: "0 12px 30px -12px rgba(0,0,0,0.45)",
+  };
+  const tooltipLabelStyle = {
+    color: theme === "dark" ? "#eef2f6" : "#0c1220",
+    fontWeight: 600,
+    marginBottom: 4,
+  };
+  const tooltipItemStyle = {
+    color: theme === "dark" ? "#cbd5e1" : "#334155",
+  };
+  const legendStyle = {
+    fontSize: "11px",
+    color: axisColor,
   };
 
   return (
     <div className="space-y-6 animate-fade-up">
       {/* Header */}
-      <section className="glass-card rounded-2xl p-6 space-y-4">
+      <section className="glass-card instrument-frame rounded-2xl p-6 space-y-4">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="space-y-1.5 max-w-2xl">
-            <div className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-widest text-cyan-600 dark:text-cyan-300">
+            <div className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-accent">
               <FlaskConical className="h-3.5 w-3.5" />
               Reproducible Evaluation Suite
             </div>
@@ -121,7 +135,7 @@ export default function BenchmarkLabPage() {
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="rounded-md bg-cyan-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-cyan-700 dark:text-cyan-300">
+                      <span className="rounded-md border border-accent-border bg-accent-soft px-2 py-0.5 font-mono text-[10px] font-bold text-accent">
                         {cs.id}
                       </span>
                       <h3 className="font-display text-base font-bold">{cs.name}</h3>
@@ -169,7 +183,7 @@ export default function BenchmarkLabPage() {
                     <Link
                       key={fid}
                       href={`/findings/${fid}`}
-                      className="rounded-lg border border-border bg-surface-2 px-2.5 py-1 font-mono text-[10px] text-indigo-600 dark:text-cyan-300 hover:border-indigo-500/40"
+                      className="rounded-lg border border-border bg-surface-2 px-2.5 py-1 font-mono text-[10px] text-accent hover:border-accent-border"
                     >
                       Open {fid}
                     </Link>
@@ -207,12 +221,18 @@ export default function BenchmarkLabPage() {
                   tick={{ fill: axisColor, fontSize: 11 }}
                   tickFormatter={(v) => `${Math.round(v * 100)}%`}
                 />
-                <Tooltip contentStyle={tooltipStyle} />
-                <Legend wrapperStyle={{ fontSize: "11px" }} />
-                <Line type="monotone" dataKey="cvss" name="B1 CVSS" stroke="#94a3b8" strokeWidth={2} dot={false} />
+                <Tooltip
+                  contentStyle={tooltipStyle}
+                  labelStyle={tooltipLabelStyle}
+                  itemStyle={tooltipItemStyle}
+                  labelFormatter={(v) => `Recall: ${Math.round(Number(v) * 100)}%`}
+                  formatter={(v: number) => `${(v * 100).toFixed(1)}%`}
+                />
+                <Legend wrapperStyle={legendStyle} />
+                <Line type="monotone" dataKey="cvss" name="B1 CVSS" stroke={theme === "dark" ? "#94a3b8" : "#64748b"} strokeWidth={2} dot={false} />
                 <Line type="monotone" dataKey="epss" name="B2 EPSS" stroke="#f59e0b" strokeWidth={2} dot={false} />
-                <Line type="monotone" dataKey="ref1" name="B4 Ref [1]" stroke="#06b6d4" strokeWidth={2} dot={false} />
-                <Line type="monotone" dataKey="m5_lgbm" name="M5 LightGBM+Cal" stroke="#6366f1" strokeWidth={3} dot={false} />
+                <Line type="monotone" dataKey="ref1" name="B4 Ref [1]" stroke="#0ea5e9" strokeWidth={2} dot={false} />
+                <Line type="monotone" dataKey="m5_lgbm" name="M5 LightGBM+Cal" stroke={theme === "dark" ? "#2dd4bf" : "#0f766e"} strokeWidth={3} dot={false} />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -242,11 +262,17 @@ export default function BenchmarkLabPage() {
                   tick={{ fill: axisColor, fontSize: 11 }}
                   tickFormatter={(v) => `${Math.round(v * 100)}%`}
                 />
-                <Tooltip contentStyle={tooltipStyle} />
-                <Legend wrapperStyle={{ fontSize: "11px" }} />
-                <Line type="linear" dataKey="ideal" name="Perfect Calib" stroke="#64748b" strokeDasharray="5 5" strokeWidth={1.5} dot={false} />
+                <Tooltip
+                  contentStyle={tooltipStyle}
+                  labelStyle={tooltipLabelStyle}
+                  itemStyle={tooltipItemStyle}
+                  labelFormatter={(v) => `Predicted: ${Math.round(Number(v) * 100)}%`}
+                  formatter={(v: number) => `${(v * 100).toFixed(1)}%`}
+                />
+                <Legend wrapperStyle={legendStyle} />
+                <Line type="linear" dataKey="ideal" name="Perfect Calib" stroke={theme === "dark" ? "#64748b" : "#94a3b8"} strokeDasharray="5 5" strokeWidth={1.5} dot={false} />
                 <Line type="monotone" dataKey="observed_raw" name="Raw GBDT" stroke="#f43f5e" strokeWidth={2} dot={{ r: 3 }} />
-                <Line type="monotone" dataKey="observed_cal" name="Isotonic Calibrated" stroke="#10b981" strokeWidth={2.5} dot={{ r: 3 }} />
+                <Line type="monotone" dataKey="observed_cal" name="Isotonic Calibrated" stroke={theme === "dark" ? "#2dd4bf" : "#0f766e"} strokeWidth={2.5} dot={{ r: 3 }} />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -276,13 +302,19 @@ export default function BenchmarkLabPage() {
                   tick={{ fill: axisColor, fontSize: 11 }}
                   tickFormatter={(v) => `${v}%`}
                 />
-                <Tooltip contentStyle={tooltipStyle} />
-                <Legend wrapperStyle={{ fontSize: "11px" }} />
-                <Line type="monotone" dataKey="cvss" name="B1 CVSS" stroke="#94a3b8" strokeWidth={2} dot={{ r: 3 }} />
+                <Tooltip
+                  contentStyle={tooltipStyle}
+                  labelStyle={tooltipLabelStyle}
+                  itemStyle={tooltipItemStyle}
+                  labelFormatter={(v) => `Budget: Top ${v}%`}
+                  formatter={(v: number) => `${v.toFixed(1)}%`}
+                />
+                <Legend wrapperStyle={legendStyle} />
+                <Line type="monotone" dataKey="cvss" name="B1 CVSS" stroke={theme === "dark" ? "#94a3b8" : "#64748b"} strokeWidth={2} dot={{ r: 3 }} />
                 <Line type="monotone" dataKey="ref2" name="B5 Ref [2]" stroke="#f43f5e" strokeWidth={2} dot={{ r: 3 }} />
                 <Line type="monotone" dataKey="epss" name="B2 EPSS" stroke="#f59e0b" strokeWidth={2} dot={{ r: 3 }} />
-                <Line type="monotone" dataKey="ref1" name="B4 Ref [1]" stroke="#06b6d4" strokeWidth={2} dot={{ r: 3 }} />
-                <Line type="monotone" dataKey="m5_lgbm" name="M5 LightGBM+Cal" stroke="#6366f1" strokeWidth={3} dot={{ r: 4 }} />
+                <Line type="monotone" dataKey="ref1" name="B4 Ref [1]" stroke="#0ea5e9" strokeWidth={2} dot={{ r: 3 }} />
+                <Line type="monotone" dataKey="m5_lgbm" name="M5 LightGBM+Cal" stroke={theme === "dark" ? "#2dd4bf" : "#0f766e"} strokeWidth={3} dot={{ r: 4 }} />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -319,8 +351,8 @@ export default function BenchmarkLabPage() {
                 <tr
                   key={m.id}
                   className={cn(
-                    "hover:bg-indigo-500/[0.04] transition-colors",
-                    m.id === "M5" && "bg-indigo-500/[0.06]"
+                    "hover:bg-accent-soft/50 transition-colors",
+                    m.id === "M5" && "bg-accent-soft"
                   )}
                 >
                   <td className="py-3 pl-5 pr-3">
@@ -332,8 +364,8 @@ export default function BenchmarkLabPage() {
                       className={cn(
                         "rounded-full border px-2 py-0.5 font-mono text-[10px] uppercase",
                         m.family === "ml"
-                          ? "border-indigo-500/35 bg-indigo-500/12 text-indigo-700 dark:text-cyan-300"
-                          : "border-slate-500/25 bg-slate-500/10 text-fg-muted"
+                          ? "border-accent-border bg-accent-soft text-accent"
+                          : "border-border-strong bg-surface-2 text-fg-muted"
                       )}
                     >
                       {m.family}

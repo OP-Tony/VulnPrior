@@ -6,6 +6,7 @@ export type ThemeMode = "dark" | "light";
 
 interface ThemeContextValue {
   theme: ThemeMode;
+  mounted: boolean;
   setTheme: (mode: ThemeMode) => void;
   toggleTheme: () => void;
 }
@@ -13,20 +14,36 @@ interface ThemeContextValue {
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 const THEME_KEY = "vulnprior_theme_v1";
 
+function applyTheme(mode: ThemeMode) {
+  const root = document.documentElement;
+  root.classList.toggle("dark", mode === "dark");
+  root.style.colorScheme = mode;
+}
+
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<ThemeMode>("dark");
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    const stored = window.localStorage.getItem(THEME_KEY);
-    const initial: ThemeMode = stored === "light" ? "light" : "dark";
-    setThemeState(initial);
-    document.documentElement.classList.toggle("dark", initial === "dark");
+    try {
+      const stored = window.localStorage.getItem(THEME_KEY);
+      const initial: ThemeMode = stored === "light" ? "light" : "dark";
+      setThemeState(initial);
+      applyTheme(initial);
+    } catch {
+      applyTheme("dark");
+    }
+    setMounted(true);
   }, []);
 
   const setTheme = (mode: ThemeMode) => {
     setThemeState(mode);
-    document.documentElement.classList.toggle("dark", mode === "dark");
-    window.localStorage.setItem(THEME_KEY, mode);
+    applyTheme(mode);
+    try {
+      window.localStorage.setItem(THEME_KEY, mode);
+    } catch {
+      // Ignore storage errors
+    }
   };
 
   const toggleTheme = () => {
@@ -34,7 +51,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <ThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>
+    <ThemeContext.Provider value={{ theme, mounted, setTheme, toggleTheme }}>
       {children}
     </ThemeContext.Provider>
   );

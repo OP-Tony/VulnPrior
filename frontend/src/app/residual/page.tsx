@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { useAppState } from "@/lib/store";
 import { evaluatePolicy } from "@/lib/policy-engine";
-import { cn } from "@/lib/utils";
+import { cn, isResidualFindingOpen } from "@/lib/utils";
 import { RemediationBadge, TierBadge } from "@/components/SignalBadges";
 
 export default function ResidualRiskPage() {
@@ -23,13 +23,7 @@ export default function ResidualRiskPage() {
     updateRemediationStatus,
   } = useAppState();
 
-  const items = findings.filter(
-    (f) =>
-      f.residual_risk_flag ||
-      f.checklist.some((c) => c.required && !c.done) ||
-      f.remediation_status === "PATCHED_UNVERIFIED" ||
-      f.remediation_status === "RESIDUAL_CHECKS_PENDING"
-  );
+  const items = findings.filter(isResidualFindingOpen);
 
   const patchedUnverified = items.filter(
     (f) => f.remediation_status === "PATCHED_UNVERIFIED"
@@ -41,7 +35,7 @@ export default function ResidualRiskPage() {
 
   return (
     <div className="space-y-6 animate-fade-up">
-      <section className="glass-card rounded-2xl p-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+      <section className="glass-card instrument-frame rounded-2xl p-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div className="space-y-1.5 max-w-2xl">
           <div className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-widest text-amber-600 dark:text-amber-300">
             <Activity className="h-3.5 w-3.5" />
@@ -100,14 +94,14 @@ export default function ResidualRiskPage() {
                       <TierBadge tier={evaluated.tier} />
                       <RemediationBadge status={finding.remediation_status} />
                       {finding.case_study_tag && (
-                        <span className="rounded bg-cyan-500/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-cyan-700 dark:text-cyan-300">
+                        <span className="rounded border border-accent-border bg-accent-soft px-1.5 py-0.5 font-mono text-[10px] font-semibold text-accent">
                           {finding.case_study_tag}
                         </span>
                       )}
                     </div>
                     <Link
                       href={`/findings/${finding.finding_id}`}
-                      className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-indigo-600 dark:text-cyan-300 hover:underline"
+                      className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-accent hover:underline"
                     >
                       Inspect <ArrowRight className="h-3 w-3" />
                     </Link>
@@ -132,7 +126,7 @@ export default function ResidualRiskPage() {
                     </div>
                     <div className="h-2 w-full overflow-hidden rounded-full bg-surface-3">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-indigo-500 via-cyan-400 to-emerald-400 transition-all duration-300"
+                        className="h-full rounded-full bg-accent transition-all duration-300"
                         style={{ width: `${pct}%` }}
                       />
                     </div>

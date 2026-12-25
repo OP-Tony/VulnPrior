@@ -44,3 +44,16 @@ export function generateId(prefix: string): string {
   const rand = Math.random().toString(36).slice(2, 7);
   return `${prefix}_${Date.now().toString(36)}_${rand}`;
 }
+
+export function isResidualFindingOpen(f: {
+  residual_risk_flag: boolean;
+  remediation_status: string;
+  checklist: { required: boolean; done: boolean }[];
+}): boolean {
+  return (
+    f.residual_risk_flag ||
+    f.checklist.some((c) => c.required && !c.done) ||
+    f.remediation_status === "PATCHED_UNVERIFIED" ||
+    f.remediation_status === "RESIDUAL_CHECKS_PENDING"
+  );
+}

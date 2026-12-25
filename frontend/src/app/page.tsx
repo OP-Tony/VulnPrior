@@ -12,20 +12,21 @@ import {
   Search,
   ShieldAlert,
   SlidersHorizontal,
-  Sparkles,
 } from "lucide-react";
 import { useAppState } from "@/lib/store";
 import { sortFindingsByPolicy } from "@/lib/policy-engine";
-import { formatPct, formatScore, cn } from "@/lib/utils";
+import { formatPct, formatScore, cn, isResidualFindingOpen } from "@/lib/utils";
 import type { AttributionStatus, PolicyTier } from "@/lib/types";
 import {
   AttributionBadge,
   ConflictPill,
   CvssPill,
   RemediationBadge,
+  SignalDivergenceBar,
   TierBadge,
 } from "@/components/SignalBadges";
 import { PolicySimulatorDrawer } from "@/components/PolicySimulatorDrawer";
+import { SignalMatrix } from "@/components/SignalMatrix";
 
 const TIER_FILTERS: Array<{ value: PolicyTier | "ALL"; label: string }> = [
   { value: "ALL", label: "All Active" },
@@ -51,6 +52,10 @@ export default function TriageQueuePage() {
 
   const kpis = useMemo(() => {
     const p0 = ranked.filter((r) => r.evaluated.tier === "P0_EMERGENCY").length;
+    const p1 = ranked.filter((r) => r.evaluated.tier === "P1_URGENT").length;
+    const p2 = ranked.filter((r) => r.evaluated.tier === "P2_SCHEDULED_HIGH").length;
+    const p3 = ranked.filter((r) => r.evaluated.tier === "P3_MONITOR").length;
+    const oos = ranked.filter((r) => r.evaluated.tier === "OUT_OF_SCOPE").length;
     const exploited = ranked.filter(
       (r) =>
         r.evaluated.tier !== "OUT_OF_SCOPE" &&
@@ -60,13 +65,8 @@ export default function TriageQueuePage() {
       (r) => r.finding.attribution_status === "PRODUCT_EXPLOITED_CVE_UNCERTAIN"
     ).length;
     const conflicts = ranked.filter((r) => r.finding.signal_conflicts.length > 0).length;
-    const residual = ranked.filter(
-      (r) =>
-        r.finding.residual_risk_flag ||
-        r.finding.remediation_status === "PATCHED_UNVERIFIED" ||
-        r.finding.remediation_status === "RESIDUAL_CHECKS_PENDING"
-    ).length;
-    return { p0, exploited, uncertain, conflicts, residual };
+    const residual = ranked.filter((r) => isResidualFindingOpen(r.finding)).length;
+    return { p0, p1, p2, p3, oos, exploited, uncertain, conflicts, residual };
   }, [ranked]);
 
   const filtered = useMemo(() => {
@@ -89,121 +89,175 @@ export default function TriageQueuePage() {
     });
   }, [ranked, search, tierFilter, conflictOnly, attributionFilter, assetsById]);
 
+  const totalAll = Math.max(1, ranked.length);
+
   return (
-    <div className="space-y-6 animate-fade-up">
-      {/* Hero Header */}
-      <section className="glass-card relative overflow-hidden rounded-2xl p-6 sm:p-7">
-        <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-gradient-to-br from-indigo-500/25 via-cyan-400/20 to-emerald-400/10 blur-3xl" />
-        <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+    <div className="space-y-5 animate-fade-up">
+      {/* Observatory Hero */}
+      <section className="glass-card instrument-frame rounded-2xl p-6 space-y-5">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-widest text-indigo-600 dark:text-cyan-300">
-              <Sparkles className="h-3 w-3" />
+            <div className="inline-flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-accent">
+              <span className="h-1.5 w-1.5 rounded-full bg-accent" />
               Dual-Track Signal-Separated Workbench
             </div>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
-              Web-App Vulnerability{" "}
-              <span className="gradient-text">Triage Queue</span>
+            <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-fg">
+              Web-App Vulnerability <span className="gradient-text">Triage Queue</span>
             </h1>
-            <p className="text-sm text-fg-muted leading-relaxed">
-              Every raw signal stays visible — <span className="font-mono text-fg">CVSS</span>,{" "}
+            <p className="text-[13px] text-fg-muted leading-relaxed">
+              Raw signals stay uncollapsed — <span className="font-mono text-fg">CVSS</span>,{" "}
               <span className="font-mono text-fg">EPSS</span>, calibrated{" "}
               <span className="font-mono text-fg">ML P(KEV)</span>, and{" "}
-              <span className="font-mono text-fg">KEV</span> are never collapsed into a black-box score.
+              <span className="font-mono text-fg">KEV</span> are reconciled transparently rather than merged into a black box.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             <button
               type="button"
               onClick={() => setSimOpen(true)}
-              className="inline-flex items-center gap-2 rounded-xl border border-border-strong bg-surface-2 px-4 py-2.5 text-xs font-semibold text-fg transition hover:border-indigo-500/50 hover:shadow-md"
+              className="inline-flex items-center gap-2 rounded-xl border border-border-strong bg-surface-2 px-3.5 py-2 text-xs font-semibold text-fg transition hover:border-accent-border"
             >
-              <SlidersHorizontal className="h-3.5 w-3.5 text-indigo-500 dark:text-cyan-300" />
+              <SlidersHorizontal className="h-3.5 w-3.5 text-accent" />
               What-If Policy
             </button>
             <Link
               href="/assets"
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 via-indigo-500 to-cyan-500 px-4 py-2.5 text-xs font-semibold text-white shadow-[0_10px_24px_-10px_rgba(79,70,229,0.75)] transition hover:opacity-95"
+              className="btn-accent inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold"
             >
               <Plus className="h-3.5 w-3.5" />
               Ingest Finding
             </Link>
           </div>
         </div>
-      </section>
 
-      {/* KPI Cards */}
-      <section className="grid grid-cols-2 gap-4 xl:grid-cols-4">
-        <div className="glass-card glass-card-hover rounded-2xl p-4 sm:p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-fg-muted">P0 Emergency</span>
-            <span className="rounded-lg bg-rose-500/15 p-2 text-rose-500">
-              <Flame className="h-4 w-4" />
+        {/* Live Posture Distribution Bar */}
+        <div className="space-y-1.5 pt-2 border-t border-border">
+          <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] text-fg-subtle">
+            <span>QUEUE TIER POSTURE ({ranked.length} TOTAL)</span>
+            <span className="flex flex-wrap gap-3">
+              <span className="text-rose-700 dark:text-rose-300">P0: {kpis.p0}</span>
+              <span className="text-amber-800 dark:text-amber-300">P1: {kpis.p1}</span>
+              <span className="text-sky-800 dark:text-sky-300">P2: {kpis.p2}</span>
+              <span className="text-accent">P3: {kpis.p3}</span>
+              <span>OOS: {kpis.oos}</span>
             </span>
           </div>
-          <div className="mt-3 font-display text-3xl font-bold tabular-nums text-rose-600 dark:text-rose-400">
+          <div className="flex h-2 w-full overflow-hidden rounded-full bg-surface-3 gap-[1px]">
+            {kpis.p0 > 0 && (
+              <div
+                className="bg-rose-500 transition-all duration-300"
+                style={{ width: `${(kpis.p0 / totalAll) * 100}%` }}
+                title={`P0 Emergency: ${kpis.p0}`}
+              />
+            )}
+            {kpis.p1 > 0 && (
+              <div
+                className="bg-amber-500 transition-all duration-300"
+                style={{ width: `${(kpis.p1 / totalAll) * 100}%` }}
+                title={`P1 Urgent: ${kpis.p1}`}
+              />
+            )}
+            {kpis.p2 > 0 && (
+              <div
+                className="bg-sky-500 transition-all duration-300"
+                style={{ width: `${(kpis.p2 / totalAll) * 100}%` }}
+                title={`P2 High: ${kpis.p2}`}
+              />
+            )}
+            {kpis.p3 > 0 && (
+              <div
+                className="bg-accent transition-all duration-300"
+                style={{ width: `${(kpis.p3 / totalAll) * 100}%` }}
+                title={`P3 Monitor: ${kpis.p3}`}
+              />
+            )}
+            {kpis.oos > 0 && (
+              <div
+                className="bg-slate-400/60 transition-all duration-300"
+                style={{ width: `${(kpis.oos / totalAll) * 100}%` }}
+                title={`Out of Scope: ${kpis.oos}`}
+              />
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* KPI Strip */}
+      <section className="grid grid-cols-2 gap-3.5 xl:grid-cols-4">
+        <div className="glass-card glass-card-hover rounded-2xl p-4">
+          <div className="flex items-center justify-between">
+            <span className="font-mono text-[10px] uppercase tracking-wider text-fg-subtle">
+              P0 Emergency
+            </span>
+            <Flame className="h-4 w-4 text-rose-600 dark:text-rose-400" />
+          </div>
+          <div className="mt-2 font-display text-3xl font-bold tabular-nums text-rose-700 dark:text-rose-400">
             {kpis.p0}
           </div>
-          <p className="mt-1 text-[11px] text-fg-subtle">
-            Affected exposed or critical assets
+          <p className="mt-0.5 text-[11px] text-fg-subtle">
+            Exposed or critical affected assets
           </p>
         </div>
 
-        <div className="glass-card glass-card-hover rounded-2xl p-4 sm:p-5">
+        <div className="glass-card glass-card-hover rounded-2xl p-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-fg-muted">Active / Uncertain</span>
-            <span className="rounded-lg bg-amber-500/15 p-2 text-amber-500">
-              <ShieldAlert className="h-4 w-4" />
+            <span className="font-mono text-[10px] uppercase tracking-wider text-fg-subtle">
+              Active / Uncertain
             </span>
+            <ShieldAlert className="h-4 w-4 text-amber-600 dark:text-amber-400" />
           </div>
-          <div className="mt-3 flex items-baseline gap-2">
-            <span className="font-display text-3xl font-bold tabular-nums">
+          <div className="mt-2 flex items-baseline gap-2">
+            <span className="font-display text-3xl font-bold tabular-nums text-fg">
               {kpis.exploited}
             </span>
-            <span className="font-mono text-[11px] text-amber-600 dark:text-amber-300">
+            <span className="font-mono text-[11px] text-amber-800 dark:text-amber-300">
               {kpis.uncertain} uncertain
             </span>
           </div>
-          <p className="mt-1 text-[11px] text-fg-subtle">
+          <p className="mt-0.5 text-[11px] text-fg-subtle">
             3-state exploitation attribution
           </p>
         </div>
 
-        <div className="glass-card glass-card-hover rounded-2xl p-4 sm:p-5">
+        <div className="glass-card glass-card-hover rounded-2xl p-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-fg-muted">Signal Conflicts</span>
-            <span className="rounded-lg bg-indigo-500/15 p-2 text-indigo-500 dark:text-cyan-300">
-              <AlertTriangle className="h-4 w-4" />
+            <span className="font-mono text-[10px] uppercase tracking-wider text-fg-subtle">
+              Signal Conflicts
             </span>
+            <AlertTriangle className="h-4 w-4 text-sky-600 dark:text-sky-400" />
           </div>
-          <div className="mt-3 font-display text-3xl font-bold tabular-nums">
+          <div className="mt-2 font-display text-3xl font-bold tabular-nums text-fg">
             {kpis.conflicts}
           </div>
-          <p className="mt-1 text-[11px] text-fg-subtle">
+          <p className="mt-0.5 text-[11px] text-fg-subtle">
             CVSS vs EPSS / attribution flags
           </p>
         </div>
 
         <Link
           href="/residual"
-          className="glass-card glass-card-hover group rounded-2xl p-4 sm:p-5 block"
+          className="glass-card glass-card-hover group rounded-2xl p-4 block"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-fg-muted">Residual Risk Open</span>
-            <span className="rounded-lg bg-emerald-500/15 p-2 text-emerald-500">
-              <Activity className="h-4 w-4" />
+            <span className="font-mono text-[10px] uppercase tracking-wider text-fg-subtle">
+              Residual Risk Open
             </span>
+            <Activity className="h-4 w-4 text-accent" />
           </div>
-          <div className="mt-3 flex items-center justify-between">
-            <span className="font-display text-3xl font-bold tabular-nums">
+          <div className="mt-2 flex items-center justify-between">
+            <span className="font-display text-3xl font-bold tabular-nums text-fg">
               {kpis.residual}
             </span>
-            <ArrowUpRight className="h-4 w-4 text-fg-subtle transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-emerald-500" />
+            <ArrowUpRight className="h-4 w-4 text-fg-subtle transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent" />
           </div>
-          <p className="mt-1 text-[11px] text-fg-subtle">
+          <p className="mt-0.5 text-[11px] text-fg-subtle">
             Post-patch checks blocking closure
           </p>
         </Link>
       </section>
+
+      {/* Signature Visual: Interactive Signal Divergence Matrix */}
+      <SignalMatrix items={filtered} assetsById={assetsById} />
 
       {/* Filter Toolbar */}
       <section className="glass-card rounded-2xl p-4 space-y-3">
@@ -215,7 +269,7 @@ export default function TriageQueuePage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search CVE, title, asset, or CS1–CS4..."
-              className="w-full rounded-xl border border-border bg-surface-2/60 py-2 pl-9 pr-3 text-xs text-fg placeholder:text-fg-subtle focus:border-indigo-500/50 focus:outline-none"
+              className="w-full rounded-xl border border-border bg-surface-2 py-2 pl-9 pr-3 text-xs text-fg placeholder:text-fg-subtle focus:border-accent-border focus:outline-none"
             />
           </div>
 
@@ -226,8 +280,8 @@ export default function TriageQueuePage() {
               className={cn(
                 "rounded-xl border px-3 py-1.5 text-xs font-medium transition",
                 conflictOnly
-                  ? "border-amber-500/50 bg-amber-500/15 text-amber-700 dark:text-amber-300"
-                  : "border-border bg-surface-2/60 text-fg-muted hover:text-fg"
+                  ? "border-amber-500/45 bg-amber-500/14 text-amber-800 dark:text-amber-300"
+                  : "border-border bg-surface-2 text-fg-muted hover:text-fg"
               )}
             >
               Conflicts only
@@ -239,7 +293,7 @@ export default function TriageQueuePage() {
                 setAttributionFilter(e.target.value as AttributionStatus | "ALL")
               }
               aria-label="Filter by attribution status"
-              className="rounded-xl border border-border bg-surface-2/60 px-3 py-1.5 text-xs font-medium text-fg focus:border-indigo-500/50 focus:outline-none"
+              className="rounded-xl border border-border bg-surface-2 px-3 py-1.5 text-xs font-medium text-fg focus:border-accent-border focus:outline-none"
             >
               <option value="ALL">All Attribution States</option>
               <option value="CONFIRMED_CVE_EXPLOITED">Confirmed Exploited</option>
@@ -258,9 +312,9 @@ export default function TriageQueuePage() {
                 type="button"
                 onClick={() => setTierFilter(tf.value)}
                 className={cn(
-                  "rounded-full border px-3 py-1 font-mono text-[11px] font-medium transition",
+                  "rounded-md border px-2.5 py-1 font-mono text-[11px] font-medium transition",
                   active
-                    ? "border-indigo-500/45 bg-indigo-500/15 text-indigo-700 dark:text-cyan-200"
+                    ? "border-accent-border bg-accent-soft text-accent"
                     : "border-border bg-transparent text-fg-muted hover:bg-surface-2 hover:text-fg"
                 )}
               >
@@ -269,7 +323,7 @@ export default function TriageQueuePage() {
             );
           })}
           <span className="ml-auto font-mono text-[11px] text-fg-subtle">
-            Showing {filtered.length} of {ranked.length} findings
+            Showing {filtered.length} of {ranked.length}
           </span>
         </div>
       </section>
@@ -277,18 +331,19 @@ export default function TriageQueuePage() {
       {/* Queue Table */}
       <section className="glass-card overflow-hidden rounded-2xl">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[980px] border-collapse text-left text-xs">
+          <table className="w-full min-w-[1040px] border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-border bg-surface-2/60 font-mono text-[10px] uppercase tracking-wider text-fg-subtle">
+              <tr className="border-b border-border bg-surface-2 font-mono text-[10px] uppercase tracking-wider text-fg-subtle">
                 <th className="py-3 pl-5 pr-3">Policy Tier</th>
                 <th className="py-3 px-3">CVE &amp; Affected Asset</th>
                 <th className="py-3 px-2.5 text-center">CVSS</th>
                 <th className="py-3 px-2.5 text-right">EPSS</th>
                 <th className="py-3 px-2.5 text-right">ML P(KEV)</th>
+                <th className="py-3 px-3">Divergence</th>
                 <th className="py-3 px-3">Attribution / KEV</th>
                 <th className="py-3 px-3">Conflicts</th>
                 <th className="py-3 px-3">Status</th>
-                <th className="py-3 pl-2 pr-5 text-right">Tier Score</th>
+                <th className="py-3 pl-2 pr-5 text-right">Score</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -297,26 +352,26 @@ export default function TriageQueuePage() {
                 return (
                   <tr
                     key={finding.finding_id}
-                    className="group transition-colors hover:bg-indigo-500/[0.045]"
+                    className="group transition-colors hover:bg-accent-soft/50"
                   >
                     <td className="py-3.5 pl-5 pr-3 align-top">
                       <TierBadge tier={evaluated.tier} />
                     </td>
-                    <td className="py-3.5 px-3 align-top max-w-[290px]">
+                    <td className="py-3.5 px-3 align-top max-w-[270px]">
                       <Link
                         href={`/findings/${finding.finding_id}`}
                         className="block space-y-1"
                       >
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="font-mono text-xs font-semibold text-fg group-hover:text-indigo-500 dark:group-hover:text-cyan-300 transition-colors">
+                          <span className="font-mono text-xs font-semibold text-fg group-hover:text-accent transition-colors">
                             {finding.cve_id}
                           </span>
                           {finding.case_study_tag && (
-                            <span className="rounded bg-cyan-500/15 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-cyan-700 dark:text-cyan-300">
+                            <span className="rounded border border-accent-border bg-accent-soft px-1.5 py-0.5 font-mono text-[9px] font-semibold text-accent">
                               {finding.case_study_tag}
                             </span>
                           )}
-                          <ArrowRight className="h-3 w-3 opacity-0 -translate-x-1 transition group-hover:opacity-100 group-hover:translate-x-0 text-indigo-500 dark:text-cyan-300" />
+                          <ArrowRight className="h-3 w-3 opacity-0 -translate-x-1 transition group-hover:opacity-100 group-hover:translate-x-0 text-accent" />
                         </div>
                         <div className="line-clamp-1 font-medium text-fg-muted">
                           {finding.title}
@@ -327,8 +382,6 @@ export default function TriageQueuePage() {
                           <span className="font-mono">
                             {asset?.internet_exposed ? "Internet" : "Internal"}
                           </span>
-                          <span>·</span>
-                          <span className="font-mono">{asset?.deployment_type}</span>
                         </div>
                       </Link>
                     </td>
@@ -340,21 +393,29 @@ export default function TriageQueuePage() {
                         {formatPct(finding.raw_signals.epss_score, 1)}
                       </div>
                       {finding.raw_signals.epss_delta_30d > 0.05 && (
-                        <div className="text-[10px] text-rose-500 dark:text-rose-400">
+                        <div className="text-[10px] text-rose-600 dark:text-rose-400">
                           +{formatPct(finding.raw_signals.epss_delta_30d, 0)} 30d
                         </div>
                       )}
                     </td>
                     <td className="py-3.5 px-2.5 align-top text-right font-mono tabular-nums">
                       {finding.ml_prediction.status === "bypassed_confirmed_kev" ? (
-                        <span className="rounded bg-rose-500/12 px-1.5 py-0.5 text-[10px] font-semibold text-rose-600 dark:text-rose-300">
+                        <span className="rounded border border-rose-500/30 bg-rose-500/12 px-1.5 py-0.5 text-[10px] font-semibold text-rose-700 dark:text-rose-300">
                           KEV Bypass
                         </span>
                       ) : (
-                        <span className="font-semibold text-indigo-600 dark:text-cyan-300">
+                        <span className="font-semibold text-sky-700 dark:text-sky-300">
                           {formatPct(finding.ml_prediction.prob_kev_horizon, 1)}
                         </span>
                       )}
+                    </td>
+                    <td className="py-3.5 px-3 align-top">
+                      <SignalDivergenceBar
+                        cvss={finding.raw_signals.cvss_v31_score}
+                        epss={finding.raw_signals.epss_score}
+                        mlProb={finding.ml_prediction.prob_kev_horizon}
+                        kev={finding.attribution_status === "CONFIRMED_CVE_EXPLOITED"}
+                      />
                     </td>
                     <td className="py-3.5 px-3 align-top">
                       <AttributionBadge status={finding.attribution_status} compact />
@@ -383,7 +444,7 @@ export default function TriageQueuePage() {
               })}
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan={9} className="py-12 text-center text-sm text-fg-muted">
+                  <td colSpan={10} className="py-12 text-center text-sm text-fg-muted">
                     No findings match your current filters.
                   </td>
                 </tr>

@@ -141,26 +141,41 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         const hotfixComplete = checklist
           .filter((i) => i.category === "hotfix" && i.required)
           .every((i) => i.done);
+        const hasRequired = checklist.some((i) => i.required);
         const allReqComplete = checklist
           .filter((i) => i.required)
           .every((i) => i.done);
+        const reopenedClosed =
+          f.remediation_status === "CLOSED" && hasRequired && !allReqComplete;
 
         return {
           ...f,
           checklist,
+          remediation_status: reopenedClosed
+            ? "RESIDUAL_CHECKS_PENDING"
+            : f.remediation_status,
           patch_verified: checklist.some((i) => i.category === "hotfix")
             ? hotfixComplete
             : f.patch_verified,
-          residual_risk_flag: f.residual_risk_flag && !allReqComplete,
+          residual_risk_flag: hasRequired ? !allReqComplete : f.residual_risk_flag,
           audit_logs: [
             {
               id: generateId("aud"),
               actor,
-              action: targetItem?.done ? "CHECKLIST_REOPENED" : "CHECKLIST_COMPLETED",
-              to_value: targetItem?.label ?? itemId,
-              reason: targetItem?.done
-                ? "Item marked incomplete for re-verification."
-                : "Verification evidence confirmed by operator.",
+              action: reopenedClosed
+                ? "REOPENED_BY_CHECKLIST"
+                : targetItem?.done
+                  ? "CHECKLIST_REOPENED"
+                  : "CHECKLIST_COMPLETED",
+              from_value: reopenedClosed ? "CLOSED" : undefined,
+              to_value: reopenedClosed
+                ? "RESIDUAL_CHECKS_PENDING"
+                : targetItem?.label ?? itemId,
+              reason: reopenedClosed
+                ? `Mandatory item '${targetItem?.label ?? itemId}' reopened; finding returned to RESIDUAL_CHECKS_PENDING.`
+                : targetItem?.done
+                  ? "Item marked incomplete for re-verification."
+                  : "Verification evidence confirmed by operator.",
               created_at: now,
             },
             ...f.audit_logs,
@@ -229,22 +244,25 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     const now = new Date().toISOString();
     const today = now.slice(0, 10);
     const asset = assetsById[input.asset_id];
+    const cvssScore = Math.min(10, Math.max(0, Number(input.cvss_v31_score) || 0));
+    const epssScore = Math.min(1, Math.max(0, Number(input.epss_score) || 0));
     const conflicts: Finding["signal_conflicts"] = [];
 
-    if (input.cvss_v31_score >= 7.5 && input.epss_score < 0.05 && !input.kev_listed) {
+    // Parity with configs/policy.yaml and src/policy/conflicts.py (PRD Section 7.3)
+    if (cvssScore >= 9.0 && epssScore < 0.05) {
       conflicts.push({
         code: "HIGH_CVSS_LOW_EPSS",
         severity: "medium",
-        title: `High CVSS (${input.cvss_v31_score.toFixed(1)}) with low EPSS (${(input.epss_score * 100).toFixed(1)}%)`,
-        message: "Ingested finding shows severe technical score but low near-term exploitation probability.",
+        title: `High CVSS (${cvssScore.toFixed(1)}) with low EPSS (${(epssScore * 100).toFixed(1)}%)`,
+        message: "Ingested finding shows high theoretical severity (CVSS >= 9.0) but low near-term EPSS (< 5%).",
       });
     }
-    if (input.cvss_v31_score < 7.0 && (input.kev_listed || input.epss_score >= 0.4)) {
+    if (cvssScore < 7.0 && input.kev_listed) {
       conflicts.push({
         code: "LOWER_CVSS_ACTIVE_EXPLOIT",
         severity: "high",
-        title: `Lower CVSS (${input.cvss_v31_score.toFixed(1)}) with strong exploit signal`,
-        message: "Preserved above CVSS-only filters due to KEV/EPSS elevation.",
+        title: `Lower CVSS (${cvssScore.toFixed(1)}) with active exploitation`,
+        message: "Preserved above CVSS-only filters due to confirmed CISA KEV listing.",
       });
     }
 
@@ -263,17 +281,17 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       exposure_window_days: 0,
       patch_available: true,
       raw_signals: {
-        cvss_v31_score: input.cvss_v31_score,
+        cvss_v31_score: cvssScore,
         cvss_vector: "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
-        cwe_id: input.cwe_id || "CWE-20",
+        cwe_id: input.cwe_id.trim().toUpperCase() || "CWE-20",
         cwe_name: "Ingested Scanner Finding",
-        epss_score: input.epss_score,
-        epss_percentile: Math.min(0.999, Math.max(0.1, input.epss_score * 0.95 + 0.04)),
+        epss_score: epssScore,
+        epss_percentile: Math.min(0.999, Math.max(0.1, epssScore * 0.95 + 0.04)),
         epss_delta_7d: 0,
         epss_delta_30d: 0,
         kev_listed: input.kev_listed,
         poc_available: input.kev_listed,
-        is_unauth_network_rce: input.cvss_v31_score >= 9.0,
+        is_unauth_network_rce: cvssScore >= 9.0,
         interaction_subtype: "none",
         vendor_exploit_confirmed: input.kev_listed,
         vendor_priority_raw: null,
@@ -294,7 +312,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         status: input.kev_listed ? "bypassed_confirmed_kev" : "scored",
         prob_kev_horizon: input.kev_listed
           ? null
-          : Math.min(0.95, Math.max(0.015, Number((input.epss_score * 0.85 + 0.02).toFixed(3)))),
+          : Math.min(0.95, Math.max(0.015, Number((epssScore * 0.85 + 0.02).toFixed(3)))),
         base_rate: 0.018,
         note: input.kev_listed
           ? "Already KEV-listed; routed directly to Confirmed Exploitation track."
@@ -307,14 +325,14 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
               {
                 feature: "epss_score",
                 label: "EPSS snapshot",
-                value: `${(input.epss_score * 100).toFixed(1)}%`,
-                contribution: Number((input.epss_score * 0.4).toFixed(2)),
+                value: `${(epssScore * 100).toFixed(1)}%`,
+                contribution: Number((epssScore * 0.4).toFixed(2)),
               },
               {
                 feature: "cvss_base",
                 label: "CVSS base score",
-                value: input.cvss_v31_score.toFixed(1),
-                contribution: Number(((input.cvss_v31_score - 5) * 0.02).toFixed(2)),
+                value: cvssScore.toFixed(1),
+                contribution: Number(((cvssScore - 5) * 0.02).toFixed(2)),
               },
             ],
       },
@@ -363,7 +381,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
           created_at: now,
         },
       ],
-      grounded_narrative: `Ingested ${input.cve_id.toUpperCase()} for ${asset?.name ?? "selected asset"} with separate CVSS (${input.cvss_v31_score.toFixed(1)}), EPSS (${(input.epss_score * 100).toFixed(1)}%), and KEV (${String(input.kev_listed)}) signals.`,
+      grounded_narrative: `Ingested ${input.cve_id.toUpperCase()} for ${asset?.name ?? "selected asset"} with separate CVSS (${cvssScore.toFixed(1)}), EPSS (${(epssScore * 100).toFixed(1)}%), and KEV (${String(input.kev_listed)}) signals.`,
     };
 
     const evaluated = evaluatePolicy(base, asset, policyWeights);
