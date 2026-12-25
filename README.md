@@ -9,7 +9,10 @@ Explainable, point-in-time, context-aware web application vulnerability prioriti
 
 ## Quick Start
 
-### Backend API (FastAPI + SQLite, Offline-Ready)
+### One-Click Start (Windows)
+Double-click [start.bat](start.bat) (or run `.\start.bat` in PowerShell) to launch both the FastAPI backend (`:8000`), the Next.js frontend (`:3000`), and open both browser tabs automatically.
+
+### Manual Start — Backend API (FastAPI + SQLite, Offline-Ready)
 ```powershell
 python -m uvicorn src.api.main:app --reload --port 8000
 ```
