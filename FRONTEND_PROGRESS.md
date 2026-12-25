@@ -22,10 +22,10 @@ Updated after every verified step so work can resume cleanly after an unexpected
 
 ## Checkpoints
 - [x] **CP-01:** Configs (`package.json`, `tsconfig.json`, `next.config.mjs`, `postcss.config.mjs`, `tailwind.config.ts`, `.env.example`) and core libs (`utils.ts`, `types.ts`, `policy-engine.ts`) verified intact.
-- [ ] **CP-02:** `npm install` completed cleanly with `package-lock.json` verified.
-- [ ] **CP-03:** `src/lib/mock-data.ts`, `src/lib/api.ts`, `src/lib/store.tsx` created and typechecked.
-- [ ] **CP-04:** `src/app/globals.css`, `src/app/layout.tsx`, `src/components/ThemeProvider.tsx`, `src/components/AppShell.tsx`, `src/components/SignalBadges.tsx`.
-- [ ] **CP-05:** `/` Triage Queue + `PolicySimulatorDrawer.tsx`.
-- [ ] **CP-06:** `/findings/[id]` Reconciliation, SHAP chart, Checklist & Audit Log.
-- [ ] **CP-07:** `/assets`, `/residual`, and `/benchmark` pages.
+- [x] **CP-02:** `npm install` completed cleanly (143 packages, `package-lock.json` committed in `93efe76`).
+- [x] **CP-03:** `src/lib/mock-data.ts`, `src/lib/api.ts`, `src/lib/store.tsx` created and committed (`fc3efae`).
+- [x] **CP-04:** `src/app/globals.css`, `src/app/layout.tsx`, `src/components/ThemeProvider.tsx`, `src/components/AppShell.tsx`, `src/components/SignalBadges.tsx` created and committed (`a914895`).
+- [x] **CP-05:** `/` Triage Queue + `PolicySimulatorDrawer.tsx` created and committed (`23d06eb`).
+- [x] **CP-06:** `/findings/[id]` Reconciliation, SHAP chart, Checklist & Audit Log created and committed (`93efe76`).
+- [x] **CP-07:** `/assets`, `/residual`, and `/benchmark` pages created (committing next).
 - [ ] **CP-08:** `npm run typecheck`, `npm run build` verified green & final git commit.
