@@ -27,5 +27,5 @@ Updated after every verified step so work can resume cleanly after an unexpected
 - [x] **CP-04:** `src/app/globals.css`, `src/app/layout.tsx`, `src/components/ThemeProvider.tsx`, `src/components/AppShell.tsx`, `src/components/SignalBadges.tsx` created and committed (`a914895`).
 - [x] **CP-05:** `/` Triage Queue + `PolicySimulatorDrawer.tsx` created and committed (`23d06eb`).
 - [x] **CP-06:** `/findings/[id]` Reconciliation, SHAP chart, Checklist & Audit Log created and committed (`93efe76`).
-- [x] **CP-07:** `/assets`, `/residual`, and `/benchmark` pages created (committing next).
-- [ ] **CP-08:** `npm run typecheck`, `npm run build` verified green & final git commit.
+- [x] **CP-07:** `/assets`, `/residual`, and `/benchmark` pages created (committed in `58dfe33`).
+- [x] **CP-08:** Switched fonts to offline `@fontsource/*` packages (`inter`, `space-grotesk`, `jetbrains-mono`), ignored `*.tsbuildinfo`, verified `npm run typecheck` and `npm run build` green (all 5 routes built cleanly).
