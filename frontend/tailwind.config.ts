@@ -29,23 +29,41 @@ const config: Config = {
         "accent-soft": "var(--accent-soft)",
         "accent-border": "var(--accent-border)",
         "accent-2": "var(--accent-2)",
+        "accent-2-soft": "var(--accent-2-soft)",
+        "accent-2-border": "var(--accent-2-border)",
       },
       boxShadow: {
-        glow: "0 0 0 1px var(--accent-border), 0 10px 30px -14px rgba(45, 212, 191, 0.35)",
+        glow: "0 0 0 1px var(--accent-border), 0 12px 32px -16px rgba(245, 165, 36, 0.35)",
+        optic: "0 0 0 1px var(--accent-2-border), 0 0 24px -8px rgba(34, 211, 238, 0.45)",
       },
       keyframes: {
         "fade-up": {
-          "0%": { opacity: "0", transform: "translateY(8px)" },
+          "0%": { opacity: "0", transform: "translateY(6px)" },
           "100%": { opacity: "1", transform: "translateY(0)" },
         },
         "slide-in-right": {
           "0%": { opacity: "0", transform: "translateX(20px)" },
           "100%": { opacity: "1", transform: "translateX(0)" },
         },
+        "rank-flash": {
+          "0%": { backgroundColor: "var(--accent-soft)" },
+          "100%": { backgroundColor: "transparent" },
+        },
+        "marquee": {
+          "0%": { transform: "translateX(0%)" },
+          "100%": { transform: "translateX(-50%)" },
+        },
+        "palette-in": {
+          "0%": { opacity: "0", transform: "translateY(-8px) scale(0.985)" },
+          "100%": { opacity: "1", transform: "translateY(0) scale(1)" },
+        },
       },
       animation: {
-        "fade-up": "fade-up 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards",
-        "slide-in-right": "slide-in-right 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards",
+        "fade-up": "fade-up 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards",
+        "slide-in-right": "slide-in-right 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards",
+        "rank-flash": "rank-flash 0.9s ease-out forwards",
+        "marquee": "marquee 48s linear infinite",
+        "palette-in": "palette-in 0.16s cubic-bezier(0.16, 1, 0.3, 1) forwards",
       },
     },
   },

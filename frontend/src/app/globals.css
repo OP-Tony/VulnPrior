@@ -8,61 +8,71 @@
   --font-space-grotesk: "Space Grotesk", "Inter", system-ui, sans-serif;
   --font-jetbrains-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  /* Light Mode — Editorial Instrument Paper */
-  --bg: #f1f4f7;
-  --bg-elevated: #f8fafc;
+  /* Light Mode — Archival Museum / Notion Studio */
+  --bg: #f6f4ef;
+  --bg-elevated: #fbfaf7;
   --surface: #ffffff;
-  --surface-2: #f4f6f9;
-  --surface-3: #e7ecf2;
-  --border: rgba(15, 23, 42, 0.095);
-  --border-strong: rgba(15, 23, 42, 0.19);
-  --fg: #0c1220;
-  --fg-muted: #465468;
-  --fg-subtle: #627287;
-  --accent: #0f766e;       /* Deep petrol teal */
-  --accent-soft: rgba(15, 118, 110, 0.10);
-  --accent-border: rgba(15, 118, 110, 0.30);
-  --accent-2: #0369a1;     /* Signal cobalt */
-  --grid-dot: rgba(15, 23, 42, 0.065);
-  --grid-line: rgba(15, 23, 42, 0.032);
-  --glow-top: rgba(15, 118, 110, 0.08);
-  --glow-side: rgba(3, 105, 161, 0.055);
-  --shadow-card: 0 1px 2px rgba(12, 18, 32, 0.045), 0 8px 24px -18px rgba(12, 18, 32, 0.14);
-  --shadow-card-hover: 0 2px 6px rgba(12, 18, 32, 0.06), 0 16px 32px -20px rgba(12, 18, 32, 0.20);
+  --surface-2: #f0ede6;
+  --surface-3: #e5e0d6;
+  --border: rgba(17, 19, 24, 0.105);
+  --border-strong: rgba(17, 19, 24, 0.22);
+  --fg: #111318;
+  --fg-muted: #4a4f5a;
+  --fg-subtle: #6d727e;
+  --accent: #b45309;          /* Editorial amber-bronze */
+  --accent-soft: rgba(180, 83, 9, 0.085);
+  --accent-border: rgba(180, 83, 9, 0.32);
+  --accent-2: #0e7490;        /* Optical deep cyan */
+  --accent-2-soft: rgba(14, 116, 144, 0.085);
+  --accent-2-border: rgba(14, 116, 144, 0.30);
+  --grid-line: rgba(17, 19, 24, 0.032);
+  --glow-top: rgba(180, 83, 9, 0.065);
+  --glow-side: rgba(14, 116, 144, 0.045);
+  --shadow-card: 0 1px 2px rgba(17, 19, 24, 0.045), 0 6px 18px -14px rgba(17, 19, 24, 0.12);
+  --shadow-card-hover: 0 2px 6px rgba(17, 19, 24, 0.07), 0 14px 28px -18px rgba(17, 19, 24, 0.18);
   --tooltip-bg: #ffffff;
-  --tooltip-fg: #0c1220;
-  --tooltip-border: rgba(15, 23, 42, 0.14);
+  --tooltip-fg: #111318;
+  --tooltip-border: rgba(17, 19, 24, 0.16);
   --thumb-ring: #ffffff;
+  --radar-grid: rgba(17, 19, 24, 0.08);
+  --ticker-bg: #111318;
+  --ticker-fg: #f3f1ec;
+  --ticker-border: rgba(17, 19, 24, 0.18);
 }
 
 .dark {
   color-scheme: dark;
 
-  /* Dark Mode — Obsidian Telemetry */
-  --bg: #080b10;
-  --bg-elevated: #0c1118;
-  --surface: #0f151e;
-  --surface-2: #141c27;
-  --surface-3: #1c2635;
-  --border: rgba(226, 232, 240, 0.085);
-  --border-strong: rgba(226, 232, 240, 0.175);
-  --fg: #eef2f6;
-  --fg-muted: #98a6b8;
-  --fg-subtle: #6e7f96;
-  --accent: #2dd4bf;       /* Signal verdigris teal */
-  --accent-soft: rgba(45, 212, 191, 0.11);
-  --accent-border: rgba(45, 212, 191, 0.30);
-  --accent-2: #38bdf8;     /* Telemetry sky */
-  --grid-dot: rgba(148, 163, 184, 0.075);
-  --grid-line: rgba(148, 163, 184, 0.032);
-  --glow-top: rgba(45, 212, 191, 0.09);
-  --glow-side: rgba(56, 189, 248, 0.055);
-  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.035) inset, 0 18px 40px -24px rgba(0, 0, 0, 0.85);
-  --shadow-card-hover: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 22px 46px -22px rgba(0, 0, 0, 0.92);
-  --tooltip-bg: #111822;
-  --tooltip-fg: #eef2f6;
-  --tooltip-border: rgba(226, 232, 240, 0.16);
-  --thumb-ring: #0f151e;
+  /* Dark Mode — Trading Floor / JARVIS Lab */
+  --bg: #07090d;
+  --bg-elevated: #0b0e14;
+  --surface: #10141c;
+  --surface-2: #151b26;
+  --surface-3: #1e2533;
+  --border: rgba(255, 255, 255, 0.085);
+  --border-strong: rgba(255, 255, 255, 0.175);
+  --fg: #f3f5f8;
+  --fg-muted: #9aa4b5;
+  --fg-subtle: #6b768a;
+  --accent: #f5a524;          /* Market amber-gold */
+  --accent-soft: rgba(245, 165, 36, 0.11);
+  --accent-border: rgba(245, 165, 36, 0.36);
+  --accent-2: #22d3ee;        /* JARVIS optical cyan */
+  --accent-2-soft: rgba(34, 211, 238, 0.10);
+  --accent-2-border: rgba(34, 211, 238, 0.32);
+  --grid-line: rgba(255, 255, 255, 0.026);
+  --glow-top: rgba(245, 165, 36, 0.065);
+  --glow-side: rgba(34, 211, 238, 0.055);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.035) inset, 0 16px 36px -24px rgba(0, 0, 0, 0.9);
+  --shadow-card-hover: 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 22px 44px -22px rgba(0, 0, 0, 0.96);
+  --tooltip-bg: #111620;
+  --tooltip-fg: #f3f5f8;
+  --tooltip-border: rgba(255, 255, 255, 0.16);
+  --thumb-ring: #10141c;
+  --radar-grid: rgba(255, 255, 255, 0.07);
+  --ticker-bg: #05070a;
+  --ticker-fg: #e6ebf2;
+  --ticker-border: rgba(255, 255, 255, 0.09);
 }
 
 * {
@@ -79,26 +89,27 @@ body {
 
 body {
   background-image:
-    radial-gradient(ellipse 68% 42% at 15% -6%, var(--glow-top), transparent 65%),
-    radial-gradient(ellipse 52% 38% at 95% 4%, var(--glow-side), transparent 62%),
+    radial-gradient(ellipse 62% 38% at 18% -4%, var(--glow-top), transparent 65%),
+    radial-gradient(ellipse 46% 32% at 92% 6%, var(--glow-side), transparent 60%),
     linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
     linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+  background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
   background-attachment: fixed;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-/* Crisp instrument surface */
-.glass-card {
+/* Crisp architectural plate */
+.glass-card,
+.desk-panel {
   background: var(--surface);
   border: 1px solid var(--border);
   box-shadow: var(--shadow-card);
 }
 
 .glass-card-hover {
-  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 0.18s ease,
-    box-shadow 0.18s ease;
+  transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.16s ease,
+    box-shadow 0.16s ease;
 }
 
 .glass-card-hover:hover {
@@ -107,75 +118,88 @@ body {
   box-shadow: var(--shadow-card-hover);
 }
 
-/* Subtle drafting corner registration ticks for signature instrument feel */
-.instrument-frame {
+/* Sharp optical HUD corner ticks */
+.instrument-frame,
+.hud-plate {
   position: relative;
 }
 .instrument-frame::before,
-.instrument-frame::after {
+.instrument-frame::after,
+.hud-plate::before,
+.hud-plate::after {
   content: "";
   position: absolute;
-  width: 9px;
-  height: 9px;
+  width: 8px;
+  height: 8px;
   pointer-events: none;
-  border-color: var(--accent);
-  opacity: 0.5;
+  border-color: var(--accent-2);
+  opacity: 0.65;
 }
-.instrument-frame::before {
+.instrument-frame::before,
+.hud-plate::before {
   top: -1px;
   left: -1px;
   border-top: 1.5px solid;
   border-left: 1.5px solid;
-  border-top-left-radius: 14px;
+  border-top-left-radius: 6px;
 }
-.instrument-frame::after {
+.instrument-frame::after,
+.hud-plate::after {
   bottom: -1px;
   right: -1px;
   border-bottom: 1.5px solid;
   border-right: 1.5px solid;
-  border-bottom-right-radius: 14px;
+  border-bottom-right-radius: 6px;
 }
 
-/* Signature teal accent text (replaces generic indigo-cyan gradient) */
+/* Editorial amber-to-gold highlight text */
 .gradient-text {
-  background: linear-gradient(125deg, #0f766e 0%, #0369a1 100%);
+  background: linear-gradient(120deg, #b45309 0%, #d97706 55%, #0e7490 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
-
 .dark .gradient-text {
-  background: linear-gradient(125deg, #5eead4 0%, #38bdf8 100%);
+  background: linear-gradient(120deg, #fcd34d 0%, #f5a524 55%, #22d3ee 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
-/* Accent button shared across app */
+/* Primary action button */
 .btn-accent {
-  background: #0f766e;
-  color: #ffffff;
-  border: 1px solid rgba(15, 118, 110, 0.25);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.16) inset, 0 8px 20px -10px rgba(15, 118, 110, 0.55);
-  transition: background-color 0.16s ease, transform 0.12s ease, box-shadow 0.16s ease;
+  background: #b45309;
+  color: #fffdf9;
+  border: 1px solid rgba(180, 83, 9, 0.35);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.2) inset, 0 8px 18px -10px rgba(180, 83, 9, 0.55);
+  transition: background-color 0.14s ease, transform 0.1s ease, box-shadow 0.14s ease;
 }
 .btn-accent:hover {
-  background: #0d6962;
+  background: #92400e;
 }
 .btn-accent:active {
   transform: scale(0.985);
 }
 .dark .btn-accent {
-  background: #14b8a6;
-  color: #041313;
-  border-color: rgba(94, 234, 212, 0.4);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) inset, 0 8px 22px -10px rgba(45, 212, 191, 0.55);
+  background: #f5a524;
+  color: #0b0d11;
+  border-color: rgba(252, 211, 77, 0.45);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.4) inset, 0 10px 24px -12px rgba(245, 165, 36, 0.6);
 }
 .dark .btn-accent:hover {
-  background: #2dd4bf;
+  background: #fbbf24;
 }
 
-/* Native form inputs and selects respect light & dark modes cleanly */
+/* Wall Street Live Ticker */
+.ticker-shell {
+  background: var(--ticker-bg);
+  color: var(--ticker-fg);
+  border-bottom: 1px solid var(--ticker-border);
+}
+.ticker-shell:hover .ticker-track {
+  animation-play-state: paused;
+}
+
 select option {
   background-color: var(--surface);
   color: var(--fg);
@@ -185,7 +209,7 @@ input:focus-visible,
 select:focus-visible,
 button:focus-visible,
 a:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-2);
   outline-offset: 2px;
 }
 
@@ -193,31 +217,49 @@ a:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
+/* Keycap styling for keyboard shortcuts */
+.kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 4px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  font-family: var(--font-jetbrains-mono), monospace;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--fg-muted);
+}
+
 /* Sleek cross-browser scrollbars */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(100, 116, 139, 0.32) transparent;
+  scrollbar-color: rgba(120, 130, 150, 0.32) transparent;
 }
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(100, 116, 139, 0.32);
+  background: rgba(120, 130, 150, 0.32);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(100, 116, 139, 0.52);
+  background: rgba(120, 130, 150, 0.55);
 }
 
 /* Cross-browser range slider for What-If Simulator */
 input[type="range"].vp-slider {
   -webkit-appearance: none;
   appearance: none;
-  height: 6px;
+  height: 5px;
   border-radius: 9999px;
   background: var(--surface-3);
   border: 1px solid var(--border);
@@ -227,40 +269,48 @@ input[type="range"].vp-slider {
 input[type="range"].vp-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 16px;
-  height: 16px;
-  border-radius: 9999px;
+  width: 15px;
+  height: 15px;
+  border-radius: 4px;
   background: var(--accent);
   border: 2px solid var(--thumb-ring);
-  box-shadow: 0 2px 8px rgba(15, 118, 110, 0.42);
+  box-shadow: 0 2px 8px rgba(245, 165, 36, 0.42);
   cursor: pointer;
   transition: transform 0.12s ease;
 }
 input[type="range"].vp-slider::-webkit-slider-thumb:hover {
-  transform: scale(1.12);
+  transform: scale(1.14);
 }
 input[type="range"].vp-slider::-moz-range-thumb {
-  width: 16px;
-  height: 16px;
-  border-radius: 9999px;
+  width: 15px;
+  height: 15px;
+  border-radius: 4px;
   background: var(--accent);
   border: 2px solid var(--thumb-ring);
-  box-shadow: 0 2px 8px rgba(15, 118, 110, 0.42);
+  box-shadow: 0 2px 8px rgba(245, 165, 36, 0.42);
   cursor: pointer;
 }
 input[type="range"].vp-slider::-moz-range-track {
-  height: 6px;
+  height: 5px;
   border-radius: 9999px;
   background: var(--surface-3);
   border: 1px solid var(--border);
 }
 
 @keyframes scan-pulse {
-  0%, 100% { opacity: 0.45; }
+  0%, 100% { opacity: 0.4; }
   50% { opacity: 1; }
 }
 .animate-scan-pulse {
   animation: scan-pulse 2.2s ease-in-out infinite;
+}
+
+@keyframes radar-ring {
+  0% { r: 7; opacity: 0.65; }
+  100% { r: 22; opacity: 0; }
+}
+.radar-pulse {
+  animation: radar-ring 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

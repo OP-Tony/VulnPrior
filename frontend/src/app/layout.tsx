@@ -16,9 +16,9 @@ import { AppShell } from "@/components/AppShell";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "VulnPrior — AI-Assisted Web App Vulnerability Prioritization",
+  title: "VulnPrior — Risk Exchange & Command Workspace",
   description:
-    "Dual-track signal-separated vulnerability triage, conflict reconciliation, residual-risk gating, and reproducible evaluation lab.",
+    "Live signal-separated vulnerability triage: Wall Street risk velocity, JARVIS optical reconciliation, and calm Notion-grade remediation gating.",
 };
 
 const themeInitScript = `

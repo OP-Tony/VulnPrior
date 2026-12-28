@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
+  ArrowUpRight,
   CheckCircle2,
   FlaskConical,
   XCircle,
@@ -38,20 +39,23 @@ export default function BenchmarkLabPage() {
     0
   );
 
-  const axisColor = theme === "dark" ? "#98a6b8" : "#465468";
+  const axisColor = theme === "dark" ? "#9aa4b5" : "#4a4f5a";
   const gridColor =
-    theme === "dark" ? "rgba(226,232,240,0.09)" : "rgba(15,23,42,0.08)";
+    theme === "dark" ? "rgba(255,255,255,0.08)" : "rgba(17,19,24,0.08)";
+  const primaryLine = theme === "dark" ? "#f5a524" : "#b45309";
+  const secondaryLine = theme === "dark" ? "#22d3ee" : "#0e7490";
+
   const tooltipStyle = {
-    backgroundColor: theme === "dark" ? "#111822" : "#ffffff",
-    border: `1px solid ${theme === "dark" ? "rgba(226,232,240,0.18)" : "rgba(15,23,42,0.14)"}`,
-    borderRadius: "10px",
+    backgroundColor: theme === "dark" ? "#111620" : "#ffffff",
+    border: `1px solid ${theme === "dark" ? "rgba(255,255,255,0.18)" : "rgba(17,19,24,0.16)"}`,
+    borderRadius: "6px",
     fontSize: "12px",
-    color: theme === "dark" ? "#eef2f6" : "#0c1220",
+    color: theme === "dark" ? "#f3f5f8" : "#111318",
     boxShadow: "0 12px 30px -12px rgba(0,0,0,0.45)",
   };
   const tooltipLabelStyle = {
-    color: theme === "dark" ? "#eef2f6" : "#0c1220",
-    fontWeight: 600,
+    color: theme === "dark" ? "#f3f5f8" : "#111318",
+    fontWeight: 700,
     marginBottom: 4,
   };
   const tooltipItemStyle = {
@@ -63,25 +67,25 @@ export default function BenchmarkLabPage() {
   };
 
   return (
-    <div className="space-y-6 animate-fade-up">
-      {/* Header */}
-      <section className="glass-card instrument-frame rounded-2xl p-6 space-y-4">
+    <div className="space-y-5 animate-fade-up">
+      {/* Exhibit Header */}
+      <section className="desk-panel hud-plate rounded-lg p-5 space-y-4">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="space-y-1.5 max-w-2xl">
-            <div className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-accent">
+            <div className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-accent">
               <FlaskConical className="h-3.5 w-3.5" />
-              Reproducible Evaluation Suite
+              Reproducible Research Exhibit
             </div>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
-              Benchmark &amp; <span className="gradient-text">Case-Study Lab</span>
+            <h1 className="font-display text-2xl sm:text-[28px] font-bold tracking-tight">
+              Benchmark &amp; <span className="gradient-text">Case-Study Gallery</span>
             </h1>
-            <p className="text-sm text-fg-muted">
+            <p className="text-[12.5px] text-fg-muted">
               {benchmark.cohort} · Horizon{" "}
-              <span className="font-mono text-fg">{benchmark.horizon_days}d</span> ·{" "}
+              <span className="font-mono text-fg font-semibold">{benchmark.horizon_days}d</span> ·{" "}
               {benchmark.decision_window}
             </p>
           </div>
-          <div className="inline-flex items-center gap-2 self-start lg:self-auto rounded-xl border border-amber-500/40 bg-amber-500/12 px-3.5 py-2 font-mono text-[11px] font-semibold text-amber-700 dark:text-amber-300">
+          <div className="inline-flex items-center gap-2 self-start lg:self-auto rounded border border-accent-border bg-accent-soft px-3 py-2 font-mono text-[10.5px] font-bold text-accent">
             <AlertTriangle className="h-4 w-4 shrink-0" />
             {benchmark.is_preview_mock
               ? "PREVIEW / MOCK DATA — awaiting pipeline run"
@@ -90,26 +94,26 @@ export default function BenchmarkLabPage() {
         </div>
 
         {benchmark.is_preview_mock && (
-          <div className="rounded-xl border border-amber-500/30 bg-amber-500/[0.06] px-4 py-3 text-xs leading-relaxed text-fg-muted">
+          <div className="rounded border border-accent-border/60 bg-accent-soft/50 px-3.5 py-2.5 text-[11.5px] leading-relaxed text-fg-muted">
             {benchmark.disclaimer}
           </div>
         )}
       </section>
 
-      {/* Live CS1-CS4 Acceptance Verification */}
+      {/* Live CS1-CS4 Assertions */}
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="font-display text-lg font-bold">
-              Live Case-Study Acceptance Tests (CS1–CS4)
+              Live Case-Study Acceptance Exhibits (CS1–CS4)
             </h2>
             <p className="text-xs text-fg-muted">
-              Evaluated dynamically against your current Assets, Findings, and What-If Policy weights.
+              Dynamically re-checked whenever you edit assets, exposure, checklists, or policy weights.
             </p>
           </div>
           <span
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-xs font-semibold tabular-nums",
+              "inline-flex items-center gap-1.5 rounded border px-3 py-1 font-mono text-xs font-bold tabular-nums",
               passedChecks === totalChecks
                 ? "border-emerald-500/35 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300"
                 : "border-rose-500/35 bg-rose-500/12 text-rose-600 dark:text-rose-300"
@@ -120,7 +124,7 @@ export default function BenchmarkLabPage() {
             ) : (
               <XCircle className="h-3.5 w-3.5" />
             )}
-            {passedChecks}/{totalChecks} assertions passing
+            {passedChecks}/{totalChecks} passing
           </span>
         </div>
 
@@ -130,23 +134,26 @@ export default function BenchmarkLabPage() {
             return (
               <div
                 key={cs.id}
-                className="glass-card rounded-2xl p-5 space-y-3"
+                className={cn(
+                  "desk-panel rounded-lg p-5 space-y-3 border-l-2",
+                  allOk ? "border-l-emerald-500" : "border-l-rose-500"
+                )}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="rounded-md border border-accent-border bg-accent-soft px-2 py-0.5 font-mono text-[10px] font-bold text-accent">
+                      <span className="rounded border border-accent-border bg-accent-soft px-2 py-0.5 font-mono text-[10px] font-bold text-accent">
                         {cs.id}
                       </span>
                       <h3 className="font-display text-base font-bold">{cs.name}</h3>
                     </div>
-                    <div className="mt-0.5 font-mono text-[11px] text-fg-subtle">
+                    <div className="mt-0.5 font-mono text-[10.5px] text-fg-subtle">
                       {cs.incident_ref}
                     </div>
                   </div>
                   <span
                     className={cn(
-                      "rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold",
+                      "rounded border px-2 py-0.5 font-mono text-[9.5px] font-bold",
                       allOk
                         ? "border-emerald-500/35 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300"
                         : "border-rose-500/35 bg-rose-500/12 text-rose-600 dark:text-rose-300"
@@ -155,25 +162,21 @@ export default function BenchmarkLabPage() {
                     {allOk ? "PASS" : "CHECK"}
                   </span>
                 </div>
-                <p className="text-xs text-fg-muted leading-relaxed">
-                  {cs.description}
-                </p>
+                <p className="text-xs text-fg-muted leading-relaxed">{cs.description}</p>
                 <ul className="space-y-1.5">
                   {cs.checks.map((chk) => (
                     <li
                       key={chk.label}
-                      className="flex items-start gap-2 rounded-xl border border-border bg-surface-2/50 px-3 py-2 text-xs"
+                      className="flex items-start gap-2 rounded border border-border bg-surface-2/50 px-3 py-2 text-xs"
                     >
                       {chk.passed ? (
-                        <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500 mt-0.5" />
+                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-500 mt-0.5" />
                       ) : (
-                        <XCircle className="h-4 w-4 shrink-0 text-rose-500 mt-0.5" />
+                        <XCircle className="h-3.5 w-3.5 shrink-0 text-rose-500 mt-0.5" />
                       )}
                       <div className="min-w-0">
-                        <div className="font-medium">{chk.label}</div>
-                        <div className="font-mono text-[10px] text-fg-subtle">
-                          {chk.detail}
-                        </div>
+                        <div className="font-medium leading-snug">{chk.label}</div>
+                        <div className="font-mono text-[10px] text-fg-subtle">{chk.detail}</div>
                       </div>
                     </li>
                   ))}
@@ -183,9 +186,9 @@ export default function BenchmarkLabPage() {
                     <Link
                       key={fid}
                       href={`/findings/${fid}`}
-                      className="rounded-lg border border-border bg-surface-2 px-2.5 py-1 font-mono text-[10px] text-accent hover:border-accent-border"
+                      className="inline-flex items-center gap-1 rounded border border-border bg-surface-2 px-2.5 py-1 font-mono text-[10px] font-semibold text-accent-2 hover:border-accent-2-border"
                     >
-                      Open {fid}
+                      {fid} <ArrowUpRight className="h-3 w-3" />
                     </Link>
                   ))}
                 </div>
@@ -196,11 +199,10 @@ export default function BenchmarkLabPage() {
       </section>
 
       {/* Charts Grid */}
-      <section className="grid gap-6 xl:grid-cols-2">
-        {/* PR Curve */}
-        <div className="glass-card rounded-2xl p-5 space-y-3">
+      <section className="grid gap-4 xl:grid-cols-2">
+        <div className="desk-panel rounded-lg p-5 space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="font-display text-base font-bold">
+            <h2 className="font-display text-sm font-bold">
               Precision–Recall Curve (Preview)
             </h2>
             <span className="font-mono text-[10px] text-fg-subtle">
@@ -230,18 +232,17 @@ export default function BenchmarkLabPage() {
                 />
                 <Legend wrapperStyle={legendStyle} />
                 <Line type="monotone" dataKey="cvss" name="B1 CVSS" stroke={theme === "dark" ? "#94a3b8" : "#64748b"} strokeWidth={2} dot={false} />
-                <Line type="monotone" dataKey="epss" name="B2 EPSS" stroke="#f59e0b" strokeWidth={2} dot={false} />
-                <Line type="monotone" dataKey="ref1" name="B4 Ref [1]" stroke="#0ea5e9" strokeWidth={2} dot={false} />
-                <Line type="monotone" dataKey="m5_lgbm" name="M5 LightGBM+Cal" stroke={theme === "dark" ? "#2dd4bf" : "#0f766e"} strokeWidth={3} dot={false} />
+                <Line type="monotone" dataKey="epss" name="B2 EPSS" stroke="#f43f5e" strokeWidth={2} dot={false} />
+                <Line type="monotone" dataKey="ref1" name="B4 Ref [1]" stroke={secondaryLine} strokeWidth={2} dot={false} />
+                <Line type="monotone" dataKey="m5_lgbm" name="M5 LightGBM+Cal" stroke={primaryLine} strokeWidth={3} dot={false} />
               </LineChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        {/* Calibration Curve */}
-        <div className="glass-card rounded-2xl p-5 space-y-3">
+        <div className="desk-panel rounded-lg p-5 space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="font-display text-base font-bold">
+            <h2 className="font-display text-sm font-bold">
               Reliability / Calibration Curve (Preview)
             </h2>
             <span className="font-mono text-[10px] text-fg-subtle">
@@ -272,16 +273,15 @@ export default function BenchmarkLabPage() {
                 <Legend wrapperStyle={legendStyle} />
                 <Line type="linear" dataKey="ideal" name="Perfect Calib" stroke={theme === "dark" ? "#64748b" : "#94a3b8"} strokeDasharray="5 5" strokeWidth={1.5} dot={false} />
                 <Line type="monotone" dataKey="observed_raw" name="Raw GBDT" stroke="#f43f5e" strokeWidth={2} dot={{ r: 3 }} />
-                <Line type="monotone" dataKey="observed_cal" name="Isotonic Calibrated" stroke={theme === "dark" ? "#2dd4bf" : "#0f766e"} strokeWidth={2.5} dot={{ r: 3 }} />
+                <Line type="monotone" dataKey="observed_cal" name="Isotonic Calibrated" stroke={secondaryLine} strokeWidth={2.5} dot={{ r: 3 }} />
               </LineChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        {/* Recall@K Budget Curve */}
-        <div className="glass-card rounded-2xl p-5 space-y-3 xl:col-span-2">
+        <div className="desk-panel rounded-lg p-5 space-y-3 xl:col-span-2">
           <div className="flex items-center justify-between">
-            <h2 className="font-display text-base font-bold">
+            <h2 className="font-display text-sm font-bold">
               Recall @ Triage Budget (% of Backlog Reviewed — Preview)
             </h2>
             <span className="font-mono text-[10px] text-fg-subtle">
@@ -312,38 +312,38 @@ export default function BenchmarkLabPage() {
                 <Legend wrapperStyle={legendStyle} />
                 <Line type="monotone" dataKey="cvss" name="B1 CVSS" stroke={theme === "dark" ? "#94a3b8" : "#64748b"} strokeWidth={2} dot={{ r: 3 }} />
                 <Line type="monotone" dataKey="ref2" name="B5 Ref [2]" stroke="#f43f5e" strokeWidth={2} dot={{ r: 3 }} />
-                <Line type="monotone" dataKey="epss" name="B2 EPSS" stroke="#f59e0b" strokeWidth={2} dot={{ r: 3 }} />
-                <Line type="monotone" dataKey="ref1" name="B4 Ref [1]" stroke="#0ea5e9" strokeWidth={2} dot={{ r: 3 }} />
-                <Line type="monotone" dataKey="m5_lgbm" name="M5 LightGBM+Cal" stroke={theme === "dark" ? "#2dd4bf" : "#0f766e"} strokeWidth={3} dot={{ r: 4 }} />
+                <Line type="monotone" dataKey="epss" name="B2 EPSS" stroke="#10b981" strokeWidth={2} dot={{ r: 3 }} />
+                <Line type="monotone" dataKey="ref1" name="B4 Ref [1]" stroke={secondaryLine} strokeWidth={2} dot={{ r: 3 }} />
+                <Line type="monotone" dataKey="m5_lgbm" name="M5 LightGBM+Cal" stroke={primaryLine} strokeWidth={3} dot={{ r: 4 }} />
               </LineChart>
             </ResponsiveContainer>
           </div>
         </div>
       </section>
 
-      {/* Model Comparison Table */}
-      <section className="glass-card overflow-hidden rounded-2xl">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-4">
-          <h2 className="font-display text-base font-bold">
-            Unified Cohort Benchmark Table (Preview Placeholder)
+      {/* Model Comparison Ledger */}
+      <section className="desk-panel overflow-hidden rounded-lg">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-surface-2/60 px-5 py-3">
+          <h2 className="font-display text-sm font-bold">
+            Unified Cohort Benchmark Ledger (Preview Placeholder)
           </h2>
           <span className="font-mono text-[10px] text-fg-subtle">
-            95% Bootstrap CIs shown in brackets
+            95% Bootstrap CIs in brackets
           </span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[920px] border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-border bg-surface-2/60 font-mono text-[10px] uppercase tracking-wider text-fg-subtle">
-                <th className="py-3 pl-5 pr-3">Model / Baseline</th>
-                <th className="py-3 px-3">Family</th>
-                <th className="py-3 px-3 text-right">PR-AUC (95% CI)</th>
-                <th className="py-3 px-3 text-right">ROC-AUC</th>
-                <th className="py-3 px-3 text-right">Recall@1%</th>
-                <th className="py-3 px-3 text-right">Recall@5%</th>
-                <th className="py-3 px-3 text-right">NDCG@50</th>
-                <th className="py-3 px-3 text-right">Brier</th>
-                <th className="py-3 pl-3 pr-5 text-right">ECE</th>
+              <tr className="border-b border-border bg-surface-2 font-mono text-[9.5px] font-bold uppercase tracking-wider text-fg-subtle">
+                <th className="py-2.5 pl-5 pr-3">Model / Baseline</th>
+                <th className="py-2.5 px-3">Family</th>
+                <th className="py-2.5 px-3 text-right">PR-AUC (95% CI)</th>
+                <th className="py-2.5 px-3 text-right">ROC-AUC</th>
+                <th className="py-2.5 px-3 text-right">Recall@1%</th>
+                <th className="py-2.5 px-3 text-right">Recall@5%</th>
+                <th className="py-2.5 px-3 text-right">NDCG@50</th>
+                <th className="py-2.5 px-3 text-right">Brier</th>
+                <th className="py-2.5 pl-3 pr-5 text-right">ECE</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -351,18 +351,18 @@ export default function BenchmarkLabPage() {
                 <tr
                   key={m.id}
                   className={cn(
-                    "hover:bg-accent-soft/50 transition-colors",
+                    "hover:bg-accent-soft/45 transition-colors",
                     m.id === "M5" && "bg-accent-soft"
                   )}
                 >
                   <td className="py-3 pl-5 pr-3">
-                    <div className="font-semibold text-fg">{m.name}</div>
+                    <div className="font-bold text-fg">{m.name}</div>
                     <div className="text-[11px] text-fg-subtle">{m.notes}</div>
                   </td>
                   <td className="py-3 px-3">
                     <span
                       className={cn(
-                        "rounded-full border px-2 py-0.5 font-mono text-[10px] uppercase",
+                        "rounded border px-1.5 py-0.5 font-mono text-[9.5px] font-bold uppercase",
                         m.family === "ml"
                           ? "border-accent-border bg-accent-soft text-accent"
                           : "border-border-strong bg-surface-2 text-fg-muted"
@@ -372,9 +372,7 @@ export default function BenchmarkLabPage() {
                     </span>
                   </td>
                   <td className="py-3 px-3 text-right font-mono tabular-nums">
-                    <span className="font-semibold text-fg">
-                      {formatScore(m.pr_auc, 3)}
-                    </span>{" "}
+                    <span className="font-bold text-fg">{formatScore(m.pr_auc, 3)}</span>{" "}
                     <span className="text-[10px] text-fg-subtle">
                       [{formatScore(m.pr_auc_ci[0], 3)}, {formatScore(m.pr_auc_ci[1], 3)}]
                     </span>

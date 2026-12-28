@@ -7,7 +7,25 @@ Explainable, point-in-time, context-aware web application vulnerability prioriti
 - **Backend (`src/`)**: FastAPI REST service, SQLite ORM, Layer B deterministic policy ranker, conflict detector, residual-risk checklist engine, deterministic template explainer, and offline CS1–CS4 demo fixtures matching the frontend API contract.
 - **ML Pipeline (`src/ingestion`, `src/features`, `src/baselines`, `src/models`, `src/evaluation`)**: Pending Phase 1 & 2 implementation with historical NVD/EPSS/KEV archives.
 
+## Documentation
+- [PRD & Technical Blueprint](docs/PRD_and_Technical_Blueprint.md)
+
 ## Quick Start
+
+### Setup (First Time)
+Backend (Python 3.11+):
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -e ".[dev]"
+```
+*(On macOS/Linux, activate with `source .venv/bin/activate`.)*
+
+Frontend (Node.js 18+):
+```powershell
+cd frontend
+npm install
+```
 
 ### One-Click Start (Windows)
 Double-click [start.bat](start.bat) (or run `.\start.bat` in PowerShell) to launch both the FastAPI backend (`:8000`), the Next.js frontend (`:3000`), and open both browser tabs automatically.
